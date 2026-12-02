@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SmartBite Restaurant Operations Manager — Codebase Architecture & System Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap');
+
+  @page {
+    size: A4;
+    margin: 18mm 14mm 18mm 14mm;
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-size: 8.5pt;
+      color: #64748b;
+      font-family: 'Inter', sans-serif;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #1e293b;
+    line-height: 1.55;
+    font-size: 10pt;
+    background: #fff;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Cover Header */
+  .cover {
+    border-bottom: 3px solid #E85D04;
+    padding-bottom: 24px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .brand-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24pt;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+    margin: 0 0 6px 0;
+  }
+  .brand-title span { color: #E85D04; }
+  .brand-subtitle {
+    font-size: 13pt;
+    color: #475569;
+    font-weight: 500;
+    margin: 0;
+  }
+  .meta-box {
+    text-align: right;
+    font-size: 8.5pt;
+    color: #64748b;
+    line-height: 1.4;
+  }
+  .meta-box strong { color: #0f172a; }
+
+  /* Headings */
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16pt;
+    font-weight: 700;
+    color: #0f172a;
+    border-left: 4px solid #E85D04;
+    padding-left: 10px;
+    margin: 28px 0 14px 0;
+    page-break-after: avoid;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12.5pt;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 20px 0 10px 0;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: #334155;
+    margin: 14px 0 6px 0;
+    page-break-after: avoid;
+  }
+
+  p { margin: 0 0 10px 0; }
+  ul, ol { margin: 0 0 12px 0; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+
+  /* Badges & Pills */
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 7.5pt;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .badge-orange { background: #ffedd5; color: #c2410c; }
+  .badge-blue { background: #e0f2fe; color: #0369a1; }
+  .badge-green { background: #dcfce7; color: #15803d; }
+  .badge-slate { background: #f1f5f9; color: #475569; }
+  .badge-red { background: #fee2e2; color: #b91c1c; }
+
+  /* Callout Card */
+  .callout {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0284c7;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    font-size: 9.5pt;
+  }
+  .callout-warning {
+    border-left-color: #E85D04;
+    background: #fffaf5;
+  }
+  .callout strong { color: #0f172a; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 16px 0;
+    font-size: 8.8pt;
+  }
+  th, td {
+    padding: 7px 10px;
+    text-align: left;
+    border: 1px solid #e2e8f0;
+  }
+  th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  /* Code Blocks */
+  code {
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 8.2pt;
+    background: #f1f5f9;
+    padding: 2px 5px;
+    border-radius: 3px;
+    color: #b91c1c;
+  }
+  pre {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 8pt;
+    line-height: 1.45;
+    overflow-x: auto;
+    margin: 10px 0 14px 0;
+    page-break-inside: avoid;
+  }
+  pre .kw { color: #f472b6; font-weight: 600; }
+  pre .type { color: #38bdf8; }
+  pre .str { color: #a3e635; }
+  pre .cmnt { color: #94a3b8; font-style: italic; }
+  pre .fn { color: #fbbf24; }
+
+  /* Flow / Architecture Grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .card-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 12px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .card-box-header {
+    font-weight: 700;
+    font-size: 9.5pt;
+    margin-bottom: 6px;
+    color: #0f172a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<!-- Header Cover -->
+<div class="cover">
+  <div>
+    <div class="brand-title">Smart<span>Bite</span></div>
+    <div class="brand-subtitle">Restaurant Operations Manager — Technical &amp; Functional Reference</div>
+  </div>
+  <div class="meta-box">
+    <strong>Author:</strong> SmartBite Core Architecture<br>
+    <strong>Target Role:</strong> Restaurant Manager (<span class="badge badge-orange">MANAGER</span>)<br>
+    <strong>System Version:</strong> Spring Boot 3.3.4 / SQL Server<br>
+    <strong>Date:</strong> October 2026
+  </div>
+</div>
+
+<!-- SECTION 1: EXECUTIVE ROLE & BOUNDARY -->
+<h1>1. Executive Summary &amp; Role Identity</h1>
+<p>
+The <strong>Restaurant Operations Manager</strong> is the operational command center of the SmartBite platform. While the System Administrator configures infrastructure and customers place orders, the Manager oversees live dining and delivery throughput, maintains restaurant operating availability, supervises departmental staff rosters, configures menu items and pricing customizations, and resolves operational bottlenecks in real time.
+</p>
+
+<div class="grid-2">
+  <div class="card-box">
+    <div class="card-box-header"><span>Authentication &amp; Permissions</span><span class="badge badge-orange">ROLE_RESTAURANT_MANAGER</span></div>
+    <p>Logged in via <code>/login</code> (Default credentials: <code>manager</code> / <code>manager123</code>). Tied to staff record <code>Roshan Silva</code> / <code>Roshan Liyanage</code> with <code>StaffRole.MANAGER</code>.</p>
+  </div>
+  <div class="card-box">
+    <div class="card-box-header"><span>Supervisor Scope</span><span class="badge badge-blue">CROSS-DEPARTMENT</span></div>
+    <p>Supervises 3 Department Coordinators (Kitchen, Delivery, Inventory) and directly supervises the <strong>Floor Department</strong> (Cashiers, Waiters, and Table Dining Services).</p>
+  </div>
+</div>
+
+<div class="callout callout-warning">
+  <strong>Key Architecture Rule:</strong> All Manager routes are secured by Spring Security under <code>hasAnyRole('RESTAURANT_MANAGER', 'SYSTEM_ADMIN')</code>. Managers have complete read/write authority across Dashboard, Orders, Menus, Staff Shifts, Operating Hours, and Reports.
+</div>
+
+<!-- SECTION 2: ARCHITECTURE & MODULE MAP -->
+<h1>2. Manager Codebase Component Map</h1>
+<p>The Manager features are distributed cleanly across modular packages within <code>com.smartbite.*</code>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 18%;">Module / Feature</th>
+      <th style="width: 25%;">Primary Controller</th>
+      <th style="width: 25%;">Service &amp; Repositories</th>
+      <th style="width: 32%;">UI Thymeleaf Template</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Live Dashboard</strong></td>
+      <td><code>DashboardController.java</code></td>
+      <td><code>OrderService</code>, <code>SettingRepository</code></td>
+      <td><code>templates/restaurant/dashboard.html</code></td>
+    </tr>
+    <tr>
+      <td><strong>Live Orders &amp; SLA</strong></td>
+      <td><code>LiveOrderController.java</code></td>
+      <td><code>OrderService</code>, <code>OrderRepository</code></td>
+      <td><code>templates/restaurant/orders/list.html</code></td>
+    </tr>
+    <tr>
+      <td><strong>Menu &amp; Customization</strong></td>
+      <td><code>ManagerMenuController.java</code></td>
+      <td><code>MenuService</code>, <code>CustomizationOptionRepo</code></td>
+      <td><code>templates/restaurant/menu/list.html</code></td>
+    </tr>
+    <tr>
+      <td><strong>Staff &amp; Shifts</strong></td>
+      <td><code>StaffShiftController.java</code></td>
+      <td><code>StaffShiftService</code>, <code>StaffRepository</code></td>
+      <td><code>templates/restaurant/staff/list.html</code></td>
+    </tr>
+    <tr>
+      <td><strong>Operating Hours</strong></td>
+      <td><code>OperatingHoursController.java</code></td>
+      <td><code>OperatingHoursRepository</code></td>
+      <td><code>templates/restaurant/hours/list.html</code></td>
+    </tr>
+    <tr>
+      <td><strong>Emergency Siren Alerts</strong></td>
+      <td><code>DepartmentAlertRestController.java</code></td>
+      <td><code>StaffNotificationService</code></td>
+      <td>Interactive polling modal &amp; chime banner</td>
+    </tr>
+    <tr>
+      <td><strong>Sales Reports</strong></td>
+      <td><code>SalesReportController.java</code></td>
+      <td><code>OrderRepository</code> (aggregated queries)</td>
+      <td><code>templates/restaurant/reports/sales.html</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<!-- SECTION 3: DASHBOARD & LIVE OPERATIONS -->
+<h1>3. Dashboard &amp; Real-Time Operations (<code>/dashboard</code>)</h1>
+<p>
+The live dashboard provides real-time telemetry of active orders, daily revenue, active department supervisors, and emergency overdue sirens.
+</p>
+
+<h3>Key Controller Logic: <code>DashboardController.java</code></h3>
+<pre>
+<span class="kw">@GetMapping</span>(<span class="str">"/dashboard"</span>)
+<span class="kw">public</span> <span class="type">String</span> <span class="fn">dashboard</span>(<span class="type">Model</span> model) {
+    <span class="cmnt">// 1. Retrieve current restaurant status setting (OPEN, BUSY, TEMPORARILY_CLOSED)</span>
+    <span class="type">RestaurantStatus</span> status = settingService.<span class="fn">getRestaurantStatus</span>();
+    model.<span class="fn">addAttribute</span>(<span class="str">"restaurantStatus"</span>, status);
+
+    <span class="cmnt">// 2. Compute Today's Live KPI Metrics</span>
+    model.<span class="fn">addAttribute</span>(<span class="str">"totalOrdersToday"</span>, orderRepo.<span class="fn">countTodaysOrders</span>());
+    model.<span class="fn">addAttribute</span>(<span class="str">"todayRevenue"</span>, orderRepo.<span class="fn">calculateTodaysRevenue</span>());
+    model.<span class="fn">addAttribute</span>(<span class="str">"activeOrdersCount"</span>, orderRepo.<span class="fn">findActiveOrders</span>().<span class="fn">size</span>());
+    model.<span class="fn">addAttribute</span>(<span class="str">"staffOnDutyCount"</span>, shiftRepo.<span class="fn">countByDateAndStatus</span>(today, ShiftStatus.ON_DUTY));
+
+    <span class="cmnt">// 3. Overdue SLA Detection (Orders in PREPARING past estimated completion time)</span>
+    <span class="type">List</span>&lt;<span class="type">DelayedOrderDto</span>&gt; delayed = orderService.<span class="fn">getDelayedOrders</span>();
+    model.<span class="fn">addAttribute</span>(<span class="str">"delayedOrders"</span>, delayed);
+
+    <span class="cmnt">// 4. Active department siren emergency alerts</span>
+    model.<span class="fn">addAttribute</span>(<span class="str">"pendingAlerts"</span>, alertService.<span class="fn">getActiveAlerts</span>());
+    <span class="kw">return</span> <span class="str">"restaurant/dashboard"</span>;
+}
+</pre>
+
+<h3>Core Functional Capabilities:</h3>
+<ul>
+  <li><strong>Instant Restaurant Status Toggle:</strong> Manager can change restaurant status with one click via <code>POST /api/settings/status</code>. When set to <code>TEMPORARILY_CLOSED</code>, customers are blocked from submitting new orders.</li>
+  <li><strong>Blinking Siren Alert Banner:</strong> When orders exceed their kitchen SLA (e.g. <code>#1035</code>, <code>#1030</code>), an emergency red banner pulses with an audio chime and direct link to dispatch assistance.</li>
+  <li><strong>Live Orders Mini Stream:</strong> Displays recent orders grouped by Dine-In, Delivery, and Takeaway.</li>
+</ul>
+
+<!-- SECTION 4: MENU & CUSTOMIZATION ENGINE -->
+<h1>4. Menu Management &amp; Customization Engine (<code>/menu/manage</code>)</h1>
+<p>
+The Manager controls the entire menu catalog and configures advanced item-level or category-level customization options (e.g., protein patties, pizza crusts, sauce varieties, extra toppings).
+</p>
+
+<h3>Entity Model: <code>CustomizationOption.java</code></h3>
+<pre>
+<span class="kw">@Entity</span>
+<span class="kw">@Table</span>(name = <span class="str">"customization_options"</span>)
+<span class="kw">public class</span> <span class="type">CustomizationOption</span> {
+    <span class="kw">@Id @GeneratedValue</span> <span class="kw">private</span> <span class="type">Long</span> id;
+    <span class="kw">private</span> <span class="type">String</span> name;                     <span class="cmnt">// e.g. "Double Beef Patty", "Extra Cheese"</span>
+    <span class="kw">private</span> <span class="type">BigDecimal</span> additionalPrice;      <span class="cmnt">// e.g. 280.00 LKR</span>
+    
+    <span class="kw">@Enumerated</span>(EnumType.STRING)
+    <span class="kw">private</span> <span class="type">CustomizationGroup</span> customizationGroup; <span class="cmnt">// SIZE, CRUST, TOPPING, CHEESE, SAUCE</span>
+    
+    <span class="kw">@Enumerated</span>(EnumType.STRING)
+    <span class="kw">private</span> <span class="type">SelectionMode</span> selectionMode;          <span class="cmnt">// SINGLE (radio) vs MULTIPLE (checkbox)</span>
+    
+    <span class="kw">@ManyToOne private</span> <span class="type">MenuItem</span> menuItem;         <span class="cmnt">// Item-specific customization</span>
+    <span class="kw">@ManyToOne private</span> <span class="type">MenuCategory</span> category;     <span class="cmnt">// Category-wide customization</span>
+}
+</pre>
+
+<h3>Workflow in Action:</h3>
+<ol>
+  <li><strong>Manager creates/edits an option:</strong> Via <code>POST /menu/customizations/save</code>, Manager sets option title, price delta, group, and radio vs checkbox behavior.</li>
+  <li><strong>Customer views menu item:</strong> The Customer UI computes real-time total price as selections are toggled.</li>
+  <li><strong>Order placement &amp; Kitchen sync:</strong> Customer selections are recorded in <code>OrderItem.notes</code> (e.g., <em>"Extra Cheese, Double Patty"</em>), printing directly onto kitchen tickets and order confirmations.</li>
+</ol>
+
+<div class="page-break"></div>
+
+<!-- SECTION 5: STAFF & SHIFT MANAGEMENT -->
+<h1>5. Staff &amp; Shifts Management (<code>/staff</code>)</h1>
+<p>
+The Manager coordinates the daily shifts for all restaurant departments and maintains direct communication lines with the 3 Department Supervisors.
+</p>
+
+<h3>Departmental Structure &amp; Color Coding:</h3>
+<ul>
+  <li><span class="badge badge-orange">KITCHEN</span> <strong>Kitchen Department (<code>#E85D04</code>):</strong> Supervised by <strong>Prasad Gunasekara</strong> (<code>+94771122334</code>). Stations: Cooking, Packing, Dining Prep.</li>
+  <li><span class="badge badge-blue">DELIVERY</span> <strong>Delivery Department (<code>#0077B6</code>):</strong> Supervised by <strong>Nilufar Rasheed</strong> (<code>+94772233445</code>). Stations: Food Prep, Delivery Line, Dispatch.</li>
+  <li><span class="badge badge-green">INVENTORY</span> <strong>Inventory Department (<code>#2D6A4F</code>):</strong> Supervised by <strong>Chamara Weerasinghe</strong> (<code>+94773344556</code>). Stations: Stock Room, Cold Storage, Inflow.</li>
+  <li><span class="badge badge-slate">FLOOR</span> <strong>Floor Department (<code>#495057</code>):</strong> Directly managed by the <strong>Restaurant Operations Manager</strong>. Stations: Cash Counter, Dining Area, Waiter Staff.</li>
+</ul>
+
+<h3>Controller CRUD Endpoints: <code>StaffShiftController.java</code></h3>
+<table>
+  <thead>
+    <tr>
+      <th>HTTP Method &amp; URI</th>
+      <th>Method in Controller</th>
+      <th>Operation Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>GET /staff?date=YYYY-MM-DD</code></td>
+      <td><code>shiftList(...)</code></td>
+      <td>Renders 3 Supervisor cards, 4 KPI cards (Scheduled, On Duty, On Break, Absent), and 4 department shift tables.</td>
+    </tr>
+    <tr>
+      <td><code>GET /staff/new</code></td>
+      <td><code>showCreateForm(...)</code></td>
+      <td>Opens assignment modal/form pre-filled with date and active staff list.</td>
+    </tr>
+    <tr>
+      <td><code>POST /staff/new</code></td>
+      <td><code>createShift(...)</code></td>
+      <td>Validates start/end times and persists <code>StaffShift</code> entity.</td>
+    </tr>
+    <tr>
+      <td><code>GET /staff/{id}/edit</code></td>
+      <td><code>showEditForm(...)</code></td>
+      <td>Loads shift details for editing station, status, or times.</td>
+    </tr>
+    <tr>
+      <td><code>POST /staff/{id}/cancel</code></td>
+      <td><code>cancelShift(...)</code></td>
+      <td>Sets status to <code>CANCELLED</code> via modal confirmation.</td>
+    </tr>
+    <tr>
+      <td><code>POST /staff/{id}/delete</code></td>
+      <td><code>deleteShift(...)</code></td>
+      <td>Deletes shift assignment from the database.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 6: LIVE ORDERS & CUSTOMER FLOW INTEGRATION -->
+<h1>6. Live Order Flow &amp; Customer Confirmation Integration</h1>
+<p>
+The Manager monitors orders across their complete lifecycle. Below is how orders flow from customer placement to manager view:
+</p>
+
+<div class="grid-2">
+  <div class="card-box">
+    <div class="card-box-header"><span>Customer Placement Flow</span><span class="badge badge-green">CUSTOMER</span></div>
+    <ol style="font-size: 8.5pt; margin-bottom: 0;">
+      <li>Customer adds items &amp; customizations to Cart (<code>/customer/cart</code>).</li>
+      <li>Reviews delivery address &amp; GPS coordinates (<code>/customer/order/review</code>).</li>
+      <li>Selects Payment Method (Cash on Delivery / Card) &amp; clicks <strong>Confirm Order</strong>.</li>
+      <li>System generates reference <code>SB-YYYYMMDD-XXXX</code>.</li>
+      <li>Redirected to <code>/customer/order/confirmation/{ref}</code> showing summary, date, address, and status.</li>
+    </ol>
+  </div>
+  <div class="card-box">
+    <div class="card-box-header"><span>Manager Live Operations Flow</span><span class="badge badge-orange">MANAGER</span></div>
+    <ol style="font-size: 8.5pt; margin-bottom: 0;">
+      <li>Order appears instantly on Manager Dashboard &amp; Live Orders (<code>/orders</code>).</li>
+      <li>Kitchen accepts order &rarr; status updates to <code>PREPARING</code>.</li>
+      <li>If preparation exceeds SLA, Manager Dashboard sounds emergency chime.</li>
+      <li>Kitchen finishes &rarr; marks <code>READY</code>.</li>
+      <li>Delivery Coordinator assigns rider &rarr; <code>OUT_FOR_DELIVERY</code> &rarr; <code>DELIVERED</code>.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 7: OPERATING HOURS & EXCEPTIONS -->
+<h1>7. Operating Hours &amp; Holiday Management (<code>/hours</code>)</h1>
+<p>
+Manager sets regular opening/closing hours per day of week and schedules special holiday closures (e.g. Poya Day, Christmas, private functions).
+</p>
+
+<pre>
+<span class="kw">@Controller</span>
+<span class="kw">@RequestMapping</span>(<span class="str">"/hours"</span>)
+<span class="kw">public class</span> <span class="type">OperatingHoursController</span> {
+
+    <span class="kw">@PostMapping</span>(<span class="str">"/weekly/update"</span>)
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">updateHours</span>(<span class="kw">@ModelAttribute</span> <span class="type">OperatingHoursDto</span> dto) {
+        hoursService.<span class="fn">updateRegularHours</span>(dto);
+        <span class="kw">return</span> <span class="str">"redirect:/hours"</span>;
+    }
+
+    <span class="kw">@PostMapping</span>(<span class="str">"/special/add"</span>)
+    <span class="kw">public</span> <span class="type">String</span> <span class="fn">addSpecialHours</span>(<span class="kw">@Valid @ModelAttribute</span> <span class="type">SpecialHoursDto</span> dto) {
+        hoursService.<span class="fn">addSpecialClosure</span>(dto.<span class="fn">getDate</span>(), dto.<span class="fn">getReason</span>());
+        <span class="kw">return</span> <span class="str">"redirect:/hours"</span>;
+    }
+}
+</pre>
+
+<!-- SECTION 8: SALES REPORTS & ANALYTICS -->
+<h1>8. Sales Reports &amp; Business Intelligence (<code>/reports</code>)</h1>
+<p>
+The Manager analyzes revenue trends, high-demand items, and payment channels across customizable date ranges:
+</p>
+
+<ul>
+  <li><strong>Gross Revenue &amp; Net Sales:</strong> Aggregates paid orders from SQL Server.</li>
+  <li><strong>Top Selling Menu Items:</strong> Identifies high-margin vs low-volume items to optimize inventory orders.</li>
+  <li><strong>Payment Distribution:</strong> Breakdown between Cash on Delivery and digital payment transactions.</li>
+  <li><strong>Peak Ordering Hours:</strong> Bar chart showing customer rush periods to staff the kitchen appropriately.</li>
+</ul>
+
+<!-- SECTION 9: VERIFICATION & TESTING SUMMARY -->
+<h1>9. System Health &amp; Automated Verification</h1>
+<div class="callout">
+  <strong>Test Suite Status:</strong> All automated integration and role-boundary tests pass with <strong>100% success rate</strong> (<code>BUILD SUCCESS</code>).
+  <ul>
+    <li><code>OrderFlowIntegrationTest</code>: Validates end-to-end customer order placement, payment capture, reference formatting (<code>SB-YYYYMMDD-XXXX</code>), kitchen advance, dispatch ticket generation, and delivery completion.</li>
+    <li><code>SecurityRoleBoundaryTest</code>: Validates that only users with <code>ROLE_RESTAURANT_MANAGER</code> or <code>ROLE_SYSTEM_ADMIN</code> can access managerial endpoints.</li>
+    <li>Database Connection: Verified with Microsoft SQL Server <code>smartbite_unified</code> on <code>localhost:1433</code>.</li>
+  </ul>
+</div>
+
+<div style="margin-top: 36px; padding-top: 14px; border-top: 1px solid #cbd5e1; font-size: 8pt; color: #64748b; text-align: center;">
+  SmartBite Unified Restaurant Management System &bull; Confidential &bull; Generated for Restaurant Operations Manager
+</div>
+
+</body>
+</html>
