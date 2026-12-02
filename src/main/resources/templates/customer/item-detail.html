@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{customer/fragments/head :: head(${item.name} + ' — Customize & Order | SmartBite')}"></head>
+<body class="bg-light">
+<nav th:replace="~{customer/fragments/nav :: nav}"></nav>
+
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+
+            <a th:href="@{/customer/menu}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="bi bi-arrow-left me-1"></i> Back to Menu
+            </a>
+
+            <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+                <!-- Item Banner Image -->
+                <div th:if="${item.imageUrl != null and !item.imageUrl.isEmpty()}" style="max-height: 280px; overflow: hidden; background: #f8f9fa;">
+                    <img th:src="${item.imageUrl}" th:alt="${item.name}" class="w-100" style="object-fit: cover; height: 280px;" onerror="this.style.display='none'">
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                        <div>
+                            <span class="badge bg-secondary mb-2" th:text="${item.category != null ? item.category.name : 'Mains'}">Category</span>
+                            <h2 class="card-title fw-bold mb-1" th:text="${item.name}">Item Name</h2>
+                        </div>
+                        <div class="text-end">
+                            <span class="fs-4 fw-bold text-success" id="basePriceDisplay"
+                                  th:data-base-price="${item.price}"
+                                  th:text="'Rs. ' + ${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">Rs. 850</span>
+                            <div class="small text-muted">Base Price</div>
+                        </div>
+                    </div>
+
+                    <p class="text-muted mb-3" th:text="${item.description}">Delicious freshly prepared food item.</p>
+
+                    <div class="d-flex flex-wrap gap-2 mb-4 pb-3 border-bottom">
+                        <span th:if="${item.isVegetarian}" class="badge bg-success"><i class="bi bi-flower1 me-1"></i>Vegetarian</span>
+                        <span th:if="${item.isSpicy}" class="badge bg-danger"><i class="bi bi-fire me-1"></i>Spicy</span>
+                        <span class="badge bg-light text-dark border">
+                            <i class="bi bi-clock me-1 text-muted"></i>Prep time: ~<span th:text="${item.preparationTimeMinutes}">15</span> mins
+                        </span>
+                        <span th:if="${hasCustomizations}" class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                            <i class="bi bi-sliders me-1"></i>Customizable
+                        </span>
+                    </div>
+
+                    <!-- Customization Form -->
+                    <form th:action="@{/customer/cart/add}" method="post" id="customizeOrderForm">
+                        <input type="hidden" name="menuItemId" th:value="${item.id}" />
+                        <input type="hidden" name="returnTo" value="/customer/cart" />
+
+                        <!-- Grouped Customization Options -->
+                        <div th:if="${hasCustomizations}" class="mb-4">
+                            <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                                <i class="bi bi-sliders text-primary"></i> Customize Your Order
+                            </h5>
+
+                            <div th:each="entry : ${groupedCustomizations}" class="card mb-3 border">
+                                <div class="card-header bg-light d-flex justify-content-between align-items-center py-2 px-3">
+                                    <strong class="text-dark" th:text="${entry.key.label}">Customization Group</strong>
+                                    <span class="badge"
+                                          th:classappend="${entry.value[0].selectionMode.name() == 'SINGLE'} ? 'bg-info text-dark' : 'bg-primary'"
+                                          th:text="${entry.value[0].selectionMode.name() == 'SINGLE'} ? 'Choose 1' : 'Optional Multi-select'">
+                                    </span>
+                                </div>
+                                <div class="card-body p-3">
+                                    <!-- SINGLE select mode (Radio buttons) -->
+                                    <div th:if="${entry.value[0].selectionMode.name() == 'SINGLE'}" class="row g-2">
+                                        <div class="col-sm-6" th:each="opt, optStat : ${entry.value}">
+                                            <label class="form-check p-2 border rounded d-flex align-items-center justify-content-between cursor-pointer w-100 m-0"
+                                                   style="cursor: pointer;">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <input class="form-check-input cust-input cust-radio"
+                                                           type="radio"
+                                                           th:name="'group_' + ${entry.key.name()}"
+                                                           th:value="${opt.id}"
+                                                           th:data-price="${opt.additionalPrice}"
+                                                           th:checked="${optStat.first}">
+                                                    <span class="form-check-label fw-medium" th:text="${opt.name}">Option</span>
+                                                </div>
+                                                <span class="small fw-semibold"
+                                                      th:classappend="${opt.additionalPrice.signum() == 0} ? 'text-muted' : 'text-primary'"
+                                                      th:text="${opt.additionalPrice.signum() == 0} ? 'Free' : ('+Rs. ' + ${#numbers.formatDecimal(opt.additionalPrice, 0, 'COMMA', 0, 'POINT')})">
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- MULTIPLE select mode (Checkboxes) -->
+                                    <div th:unless="${entry.value[0].selectionMode.name() == 'SINGLE'}" class="row g-2">
+                                        <div class="col-sm-6" th:each="opt : ${entry.value}">
+                                            <label class="form-check p-2 border rounded d-flex align-items-center justify-content-between cursor-pointer w-100 m-0"
+                                                   style="cursor: pointer;">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <input class="form-check-input cust-input cust-checkbox"
+                                                           type="checkbox"
+                                                           name="customizationIds"
+                                                           th:value="${opt.id}"
+                                                           th:data-price="${opt.additionalPrice}">
+                                                    <span class="form-check-label fw-medium" th:text="${opt.name}">Topping</span>
+                                                </div>
+                                                <span class="small fw-semibold"
+                                                      th:classappend="${opt.additionalPrice.signum() == 0} ? 'text-muted' : 'text-primary'"
+                                                      th:text="${opt.additionalPrice.signum() == 0} ? 'Free' : ('+Rs. ' + ${#numbers.formatDecimal(opt.additionalPrice, 0, 'COMMA', 0, 'POINT')})">
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sticky Bottom Bar: Qty and Total Price & Add to Cart -->
+                        <div class="card bg-light border-0 rounded-3 p-3 mt-4">
+                            <div class="row align-items-center g-3">
+                                <div class="col-sm-5">
+                                    <label class="form-label small fw-semibold text-muted mb-1">Quantity</label>
+                                    <div class="input-group" style="max-width: 150px;">
+                                        <button class="btn btn-outline-secondary" type="button" id="btnQtyMinus">−</button>
+                                        <input type="number" name="quantity" id="orderQuantity" value="1" min="1" max="50" class="form-control text-center fw-bold">
+                                        <button class="btn btn-outline-secondary" type="button" id="btnQtyPlus">+</button>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-7 text-sm-end">
+                                    <div class="small text-muted mb-1">
+                                        Unit: <strong id="calculatedUnitDisplay">Rs. 0</strong>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 w-sm-auto px-4 fw-bold" id="btnSubmitAddToCart"
+                                            th:disabled="${!item.available}">
+                                        <i class="bi bi-cart-plus me-2"></i>Add to Cart (<span id="totalPriceDisplay">Rs. 0</span>)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{customer/fragments/footer :: footer}"></footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const basePriceEl = document.getElementById('basePriceDisplay');
+    const basePrice = parseFloat(basePriceEl ? basePriceEl.dataset.basePrice : 0) || 0;
+    const qtyInput = document.getElementById('orderQuantity');
+    const unitDisplay = document.getElementById('calculatedUnitDisplay');
+    const totalDisplay = document.getElementById('totalPriceDisplay');
+    const form = document.getElementById('customizeOrderForm');
+
+    function calculateTotal() {
+        let addonTotal = 0;
+        // Radios
+        document.querySelectorAll('.cust-radio:checked').forEach(r => {
+            addonTotal += parseFloat(r.dataset.price || 0) || 0;
+        });
+        // Checkboxes
+        document.querySelectorAll('.cust-checkbox:checked').forEach(c => {
+            addonTotal += parseFloat(c.dataset.price || 0) || 0;
+        });
+
+        const qty = parseInt(qtyInput.value) || 1;
+        const unitPrice = basePrice + addonTotal;
+        const grandTotal = unitPrice * qty;
+
+        unitDisplay.textContent = 'Rs. ' + unitPrice.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        totalDisplay.textContent = 'Rs. ' + grandTotal.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    // Attach listeners to all inputs
+    document.querySelectorAll('.cust-input').forEach(input => {
+        input.addEventListener('change', calculateTotal);
+    });
+
+    document.getElementById('btnQtyMinus')?.addEventListener('click', function() {
+        let val = parseInt(qtyInput.value) || 1;
+        if (val > 1) {
+            qtyInput.value = val - 1;
+            calculateTotal();
+        }
+    });
+
+    document.getElementById('btnQtyPlus')?.addEventListener('click', function() {
+        let val = parseInt(qtyInput.value) || 1;
+        if (val < 50) {
+            qtyInput.value = val + 1;
+            calculateTotal();
+        }
+    });
+
+    qtyInput?.addEventListener('input', calculateTotal);
+
+    // When submitting, ensure selected radio buttons are submitted as customizationIds
+    form?.addEventListener('submit', function() {
+        document.querySelectorAll('.cust-radio:checked').forEach(r => {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'customizationIds';
+            hidden.value = r.value;
+            form.appendChild(hidden);
+        });
+    });
+
+    // Initial calculation
+    calculateTotal();
+});
+</script>
+</body>
+</html>

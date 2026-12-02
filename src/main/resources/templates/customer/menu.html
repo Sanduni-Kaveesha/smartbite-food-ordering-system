@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Menu')}"></head>
+<body>
+
+<header th:replace="~{fragments/nav :: topbar('menu')}"></header>
+
+<section class="page-hero">
+  <div class="container">
+    <h1>What are you craving today?</h1>
+    <form th:action="@{/customer/menu}" method="get" class="menu-search" role="search" id="menu-search">
+      <input type="hidden" name="category" th:value="${selectedCategoryId}">
+      <input type="search" name="q" th:value="${searchQuery}" maxlength="100"
+             placeholder="🔍 Search for burgers, pizza, rice..." aria-label="Search the menu" data-menu-search-input>
+      <button type="submit" class="btn btn-primary">Search</button>
+      <label class="check check-on-dark">
+        <input type="checkbox" name="availableOnly" value="true" th:checked="${availableOnly}" data-autosubmit>
+        Available only
+      </label>
+    </form>
+  </div>
+</section>
+
+<main>
+  <div class="container">
+
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <div class="chips" aria-label="Filter by category">
+      <a class="chip" th:href="${allCategoriesUrl}" th:classappend="${selectedCategoryId == null} ? 'active'">All</a>
+      <a class="chip" th:each="category : ${categories}"
+         th:href="${categoryLinks[category.categoryId]}"
+         th:classappend="${selectedCategoryId != null and selectedCategoryId == category.categoryId} ? 'active'"
+         th:text="${category.name}">Category</a>
+      <a class="chip chip-reset" th:if="${filtersActive}" th:href="@{/customer/menu}">✕ Reset filters</a>
+    </div>
+
+    <p class="result-note" th:if="${searchQuery != null and resultCount gt 0}">
+      <span th:text="${resultCount}">3</span> result(s) for "<strong th:text="${searchQuery}">chicken</strong>"
+    </p>
+
+    <div class="empty-state" th:if="${resultCount == 0}">
+      <h3 th:if="${searchQuery != null}">No menu items found for "<span th:text="${searchQuery}">chicken</span>".</h3>
+      <h3 th:if="${searchQuery == null}">No menu items match your filters.</h3>
+      <p th:if="${searchQuery != null}">Try another search.</p>
+      <a th:href="@{/customer/menu}" class="btn btn-primary">Reset filters</a>
+    </div>
+
+    <div class="menu-grid" th:if="${resultCount > 0}">
+      <article class="food-card" th:each="item : ${menuItems}"
+               th:classappend="${!item.available} ? 'is-unavailable'">
+
+        <a th:href="@{'/customer/menu/items/' + ${item.menuItemId}}" class="food-card-image text-decoration-none">
+          <img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
+               th:src="${item.imageUrl}" th:alt="${item.name}">
+          <span class="food-card-placeholder"
+                th:unless="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
+                th:text="${#strings.substring(item.name, 0, 1)}" aria-hidden="true">B</span>
+          <span class="badge badge-available" th:if="${item.available}">Available</span>
+          <span class="badge badge-unavailable" th:unless="${item.available}">Unavailable</span>
+        </a>
+
+        <div class="food-card-body">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <span class="food-card-category" th:if="${item.category != null}" th:text="${item.category.name}">Category</span>
+            <span th:if="${customizableItemIds != null and (customizableItemIds.contains(item.id) or customizableItemIds.contains(item.menuItemId))}"
+                  class="badge" style="background:#e0f2fe; color:#0284c7; font-size:10px; font-weight:600; padding:2px 8px; border-radius:99px;">
+              <i class="bi bi-sliders me-1"></i>Customizable
+            </span>
+          </div>
+          <h3>
+            <a th:href="@{'/customer/menu/items/' + ${item.menuItemId}}" class="text-dark text-decoration-none" th:text="${item.name}">Classic Burger</a>
+          </h3>
+          <p class="food-card-desc" th:text="${item.description}">Description</p>
+
+          <div class="food-card-footer">
+            <span class="price" th:text="'Rs. ' + ${#numbers.formatDecimal(item.price, 1, 'COMMA', 2, 'POINT')}">Rs. 850.00</span>
+
+            <div th:if="${item.available}">
+              <!-- If customizable, direct customer to customize screen -->
+              <a th:if="${customizableItemIds != null and (customizableItemIds.contains(item.id) or customizableItemIds.contains(item.menuItemId))}"
+                 th:href="@{'/customer/menu/items/' + ${item.menuItemId}}"
+                 class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-sliders me-1"></i>Customize &amp; Order
+              </a>
+
+              <!-- If plain item, quick add to cart -->
+              <form th:unless="${customizableItemIds != null and (customizableItemIds.contains(item.id) or customizableItemIds.contains(item.menuItemId))}"
+                    th:action="@{/customer/cart/add}" method="post" class="add-form">
+                <input type="hidden" name="menuItemId" th:value="${item.menuItemId}">
+                <input type="hidden" name="returnTo" th:value="${returnTo}">
+                <input type="number" name="quantity" value="1" min="1" max="20" aria-label="Quantity">
+                <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+              </form>
+            </div>
+            <button type="button" class="btn btn-sm" disabled th:unless="${item.available}">Unavailable</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartBite Rider Notifications</title>
+
+  <style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f7fb;
+        margin: 0;
+        padding: 30px;
+        color: #243047;
+    }
+
+    .container {
+        max-width: 850px;
+        margin: auto;
+    }
+
+    h1 {
+        color: #172554;
+    }
+
+    .subtitle {
+        color: #667085;
+    }
+
+    .notification {
+        background: white;
+        padding: 20px;
+        margin: 15px 0;
+        border-radius: 10px;
+        border-left: 5px solid #198754;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .notification h3 {
+        margin-top: 0;
+        color: #172554;
+    }
+
+    .details {
+        color: #667085;
+        font-size: 14px;
+        margin-top: 8px;
+    }
+
+    .back-link, .refresh-button {
+        display: inline-block;
+        padding: 10px 18px;
+        margin: 10px 5px 15px 0;
+        border-radius: 6px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .back-link {
+        background: #172554;
+        color: white;
+    }
+    .back-link:hover {
+        background: #1e3a5f;
+    }
+
+    .refresh-button {
+        background: #f97316;
+        color: white;
+    }
+    .refresh-button:hover {
+        background: #ea580c;
+    }
+
+    .search-bar {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .search-bar input {
+        padding: 10px;
+        width: 180px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+    #message {
+        color: #667085;
+        font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <a href="/dispatch" class="back-link">
+    &larr; Back to Delivery Dashboard
+  </a>
+
+  <h1>SmartBite Rider Notifications</h1>
+
+  <p class="subtitle">
+    View real-time updates about your assigned deliveries.
+  </p>
+
+  <div class="search-bar">
+    <label for="riderInput">
+      <strong>Select / Enter Rider ID:</strong>
+    </label>
+    <input type="number" id="riderInput" value="2" placeholder="e.g. 2 for Nimal">
+    <button class="refresh-button" onclick="loadNotifications()">
+      Load Rider Notifications
+    </button>
+  </div>
+
+  <h2>Your Notifications</h2>
+
+  <p id="message">Loading notifications...</p>
+
+  <div id="notificationList"></div>
+
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+      loadNotifications();
+  });
+
+  function loadNotifications() {
+      const input = document.getElementById("riderInput");
+      const riderId = input ? input.value : null;
+
+      if (!riderId || !riderId.trim() || !Number.isInteger(Number(riderId)) || Number(riderId) <= 0) {
+          document.getElementById("message").textContent = "Please enter a valid Rider ID.";
+          document.getElementById("notificationList").innerHTML = "";
+          return;
+      }
+
+      document.getElementById("message").textContent = "Loading notifications for Rider #" + riderId + "...";
+
+      fetch("/api/notifications/rider/" + Number(riderId))
+          .then(response => {
+              if (!response.ok) {
+                  throw new Error("Unable to load notifications.");
+              }
+              return response.json();
+          })
+          .then(data => {
+              const notifications = Array.isArray(data) ? data : (data.data || []);
+              const list = document.getElementById("notificationList");
+              list.innerHTML = "";
+
+              if (notifications.length === 0) {
+                  document.getElementById("message").textContent = "No notifications found for Rider #" + riderId + ".";
+                  return;
+              }
+
+              notifications.reverse().forEach(notification => {
+                  const card = document.createElement("div");
+                  card.className = "notification";
+
+                  const heading = document.createElement("h3");
+                  heading.textContent = "Order #" + (notification.orderId || "N/A");
+
+                  const message = document.createElement("p");
+                  message.textContent = notification.message;
+
+                  const details = document.createElement("p");
+                  details.className = "details";
+                  details.textContent = "Status: " + (notification.status || 'Active') + " | Type: " + (notification.type || 'ASSIGNMENT');
+
+                  card.appendChild(heading);
+                  card.appendChild(message);
+                  card.appendChild(details);
+
+                  list.appendChild(card);
+              });
+
+              document.getElementById("message").textContent = notifications.length + " notification(s) found.";
+          })
+          .catch(error => {
+              document.getElementById("message").textContent = error.message;
+          });
+  }
+</script>
+
+</body>
+</html>

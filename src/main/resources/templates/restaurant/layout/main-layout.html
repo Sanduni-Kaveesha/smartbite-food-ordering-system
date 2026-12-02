@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle != null ? pageTitle + ' | SmartBite' : 'SmartBite Manager'}">SmartBite Manager</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- SmartBite CSS -->
+    <link th:href="@{/css/smartbite.css(v=5.1)}" rel="stylesheet">
+    <th:block th:replace="~{::pageStyles}"></th:block>
+</head>
+<body>
+<div class="sb-wrapper">
+    <!-- ======= SIDEBAR ======= -->
+    <aside class="sb-sidebar" id="sidebar">
+        <div class="sb-logo">
+            <div class="sb-logo-icon"><img th:src="@{/images/logo-icon.png}" src="/images/logo-icon.png" alt="SmartBite" class="sb-logo-img"></div>
+            <div class="sb-logo-text">
+                <span class="sb-brand">SmartBite</span>
+                <span class="sb-tagline">Manager Portal</span>
+            </div>
+        </div>
+        <nav class="sb-nav">
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MAIN</span>
+                <a th:href="@{/dashboard}" class="sb-nav-link" th:classappend="${activePage == 'dashboard'} ? 'active' : ''">
+                    <span class="sb-nav-glyph">▦</span><span>Dashboard</span>
+                </a>
+                <a th:href="@{/orders}" class="sb-nav-link" th:classappend="${activePage == 'orders'} ? 'active' : ''">
+                    <span class="sb-nav-glyph">☰</span><span>Live Orders</span>
+                    <span class="sb-badge" id="activeOrderBadge">0</span>
+                </a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MANAGEMENT</span>
+                <a th:href="@{/menu/manage}" class="sb-nav-link" th:classappend="${activePage == 'menu'} ? 'active' : ''">
+                    <span class="sb-nav-glyph">▤</span><span>Menu Management</span>
+                </a>
+                <a th:href="@{/staff}" class="sb-nav-link" th:classappend="${activePage == 'staff'} ? 'active' : ''">
+                    <span class="sb-nav-glyph">◔</span><span>Staff &amp; Shifts</span>
+                </a>
+                <a th:href="@{/hours}" class="sb-nav-link" th:classappend="${activePage == 'hours'} ? 'active' : ''">
+                    <span class="sb-nav-glyph">◷</span><span>Operating Hours</span>
+                </a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">INSIGHTS</span>
+                <a th:href="@{/reports}" class="sb-nav-link" th:classappend="${activePage == 'reports'} ? 'active' : ''">
+                    <span class="sb-nav-glyph">◱</span><span>Sales Reports</span>
+                </a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">ACCOUNT</span>
+                <a th:href="@{/logout}" class="sb-nav-link sb-nav-logout">
+                    <span class="sb-nav-glyph">⏻</span><span>Logout</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- ======= MAIN AREA ======= -->
+    <div class="sb-main">
+        <!-- TOP HEADER -->
+        <header class="sb-header">
+            <div class="sb-header-left">
+                <button class="sb-toggle" id="sidebarToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="sb-greeting">
+                    <h1 class="sb-greeting-name" th:text="'Good ' + ${greeting} + ', Mr Roshan Liyanage'">Good Afternoon, Mr Roshan Liyanage</h1>
+                    <p class="sb-greeting-role">Restaurant Operations Manager</p>
+                </div>
+            </div>
+            <div class="sb-header-right">
+                <!-- Live Digital Clock -->
+                <div class="sb-clock" id="liveClockDisplay">
+                    <i class="bi bi-clock"></i>
+                    <span id="liveClockTime">--:--<span class="sb-clock-sep">:</span>--</span>
+                </div>
+                <!-- Date -->
+                <div class="sb-header-date">
+                    <i class="bi bi-calendar3"></i>
+                    <span th:text="${#temporals.format(currentDateTime != null ? currentDateTime : #temporals.createNow(), 'EEE, d MMM yyyy')}">Sun, 14 Sep 2025</span>
+                </div>
+                <!-- Restaurant Status Badge -->
+                <div class="sb-status-wrapper" data-bs-toggle="modal" data-bs-target="#statusModal" style="cursor:pointer;">
+                    <span class="sb-status-badge"
+                          th:classappend="${restaurantStatus != null && restaurantStatus.name() == 'OPEN'} ? 'status-open' : (${restaurantStatus != null && restaurantStatus.name() == 'TEMPORARILY_CLOSED'} ? 'status-temp' : 'status-closed')">
+                        <span class="sb-status-dot"></span>
+                        <span th:text="${restaurantStatus != null ? restaurantStatus.name().replace('_', ' ') : 'OPEN'}">OPEN</span>
+                    </span>
+                </div>
+                <!-- Notification Bell Link -->
+                <a th:href="@{/orders}" class="sb-header-icon text-decoration-none" data-bs-toggle="tooltip" title="View Orders & Alerts">
+                    <i class="bi bi-bell-fill"></i>
+                    <span class="sb-notif-dot"></span>
+                </a>
+                <!-- Avatar -->
+                <div class="sb-avatar">RL</div>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        <div class="sb-alerts-container">
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show sb-alert" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show sb-alert" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+
+        <!-- PAGE CONTENT -->
+        <main class="sb-content">
+            <th:block th:replace="~{::pageContent}"></th:block>
+        </main>
+    </div>
+</div>
+
+<!-- Restaurant Status Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-shop me-2"></i>Change Restaurant Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/dashboard/status}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">New Status</label>
+                        <select class="form-select" name="status" id="statusSelect" onchange="toggleTempClose(this.value)">
+                            <option value="OPEN">🟢 OPEN</option>
+                            <option value="CLOSED">🔴 CLOSED</option>
+                            <option value="TEMPORARILY_CLOSED">🟠 TEMPORARILY CLOSED</option>
+                        </select>
+                    </div>
+                    <div id="tempCloseFields" style="display:none;">
+                        <div class="mb-3">
+                            <label class="form-label">Reason</label>
+                            <select class="form-select" name="reason">
+                                <option>Emergency</option>
+                                <option>Maintenance</option>
+                                <option>Staff Shortage</option>
+                                <option>Sold Out</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Expected Reopening Time</label>
+                            <input type="time" class="form-control" name="expectedReopening">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sb-primary">Confirm Change</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- SmartBite Common JS -->
+<script>
+    // Sidebar toggle
+    document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+        document.querySelector('.sb-main').classList.toggle('expanded');
+    });
+    // Temp close fields toggle
+    function toggleTempClose(val) {
+        document.getElementById('tempCloseFields').style.display =
+            val === 'TEMPORARILY_CLOSED' ? 'block' : 'none';
+    }
+    // Auto-dismiss alerts
+    setTimeout(() => {
+        document.querySelectorAll('.sb-alert').forEach(el => {
+            let alert = bootstrap.Alert.getOrCreateInstance(el);
+            alert.close();
+        });
+    }, 4000);
+    // Tooltips
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+        new bootstrap.Tooltip(el);
+    });
+    // Greeting
+    function setGreeting() {
+        const h = new Date().getHours();
+        const g = h < 12 ? 'Morning' : (h < 18 ? 'Afternoon' : 'Evening');
+        const el = document.querySelector('.sb-greeting-name');
+        if (el) el.textContent = 'Good ' + g + ', Mr Roshan Liyanage';
+    }
+    setGreeting();
+
+    // Live digital clock with blinking colon
+    function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const clockEl = document.getElementById('liveClockTime');
+        if (clockEl) {
+            clockEl.innerHTML = hh + ':' + mm + '<span class="sb-clock-sep">:</span>' + ss;
+        }
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+</script>
+<th:block th:replace="~{::pageScripts}"></th:block>
+</body>
+</html>
+
+
+

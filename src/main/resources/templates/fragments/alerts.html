@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Success / error messages. Controllers set them with
+     redirectAttributes.addFlashAttribute("successMessage" | "errorMessage", ...) or model.addAttribute. -->
+<div th:fragment="alerts">
+  <div class="alert alert-success" role="status" th:if="${successMessage}" th:text="${successMessage}"></div>
+  <div class="alert alert-error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${formTitle} + ' | SmartBite Manager'">Add Customization Option</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/smartbite.css(v=5.0)}" rel="stylesheet">
+</head>
+<body>
+<div class="sb-wrapper">
+    <aside class="sb-sidebar" id="sidebar">
+        <div class="sb-logo">
+            <div class="sb-logo-icon"><img th:src="@{/images/logo-icon.png}" alt="SmartBite" class="sb-logo-img"></div>
+            <div class="sb-logo-text"><span class="sb-brand">SmartBite</span><span class="sb-tagline">Manager Portal</span></div>
+        </div>
+        <nav class="sb-nav">
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MAIN</span>
+                <a th:href="@{/dashboard}" class="sb-nav-link"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+                <a th:href="@{/orders}" class="sb-nav-link"><i class="bi bi-receipt-cutoff"></i><span>Live Orders</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MANAGEMENT</span>
+                <a th:href="@{/menu/manage}" class="sb-nav-link active"><i class="bi bi-journal-text"></i><span>Menu Management</span></a>
+                <a th:href="@{/staff}" class="sb-nav-link"><i class="bi bi-people-fill"></i><span>Staff &amp; Shifts</span></a>
+                <a th:href="@{/hours}" class="sb-nav-link"><i class="bi bi-clock-fill"></i><span>Operating Hours</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">ACCOUNT</span>
+                <a th:href="@{/logout}" class="sb-nav-link sb-nav-logout"><i class="bi bi-box-arrow-left"></i><span>Logout</span></a>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="sb-main">
+        <header class="sb-header">
+            <div class="sb-header-left"><button class="sb-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button></div>
+            <div class="sb-header-right"><div class="sb-avatar">RL</div></div>
+        </header>
+
+        <main class="sb-content">
+            <div class="sb-page-header">
+                <div>
+                    <a th:href="@{/menu/customization}" class="text-decoration-none text-muted mb-2 d-inline-block">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Customizations
+                    </a>
+                    <h2 class="sb-page-title" th:text="${formTitle}">Add Option</h2>
+                </div>
+            </div>
+
+            <form th:action="${isEdit ? '/menu/customization/' + optionId + '/edit' : '/menu/customization/new'}"
+                  th:object="${customizationOptionDto}" method="post">
+
+                <div class="row g-4">
+                    <!-- Left column -->
+                    <div class="col-xl-8">
+                        <div class="sb-card mb-4">
+                            <div class="sb-card-header"><h6 class="mb-0">Option Details</h6></div>
+                            <div class="sb-card-body">
+                                <div class="row g-3">
+                                    <!-- Name -->
+                                    <div class="col-md-6">
+                                        <label class="form-label">Option Name <span class="text-danger">*</span></label>
+                                        <input type="text" th:field="*{name}" class="form-control"
+                                               placeholder="e.g. 12 inch, Chicken Bacon, Garlic Mayo"
+                                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''">
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                                    </div>
+
+                                    <!-- Additional Price -->
+                                    <div class="col-md-3">
+                                        <label class="form-label">Additional Price <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">Rs.</span>
+                                            <input type="number" step="0.01" min="0" th:field="*{additionalPrice}"
+                                                   class="form-control"
+                                                   th:classappend="${#fields.hasErrors('additionalPrice')} ? 'is-invalid' : ''">
+                                        </div>
+                                        <small class="text-muted">Use 0 for free options (e.g. No Ice)</small>
+                                    </div>
+
+                                    <!-- Display Order -->
+                                    <div class="col-md-3">
+                                        <label class="form-label">Display Order</label>
+                                        <input type="number" min="0" th:field="*{displayOrder}" class="form-control">
+                                        <small class="text-muted">Lower = shown first</small>
+                                    </div>
+
+                                    <!-- Description -->
+                                    <div class="col-12">
+                                        <label class="form-label">Description (optional)</label>
+                                        <textarea th:field="*{description}" class="form-control" rows="2"
+                                                  placeholder="Optional internal note about this option"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Customization Group & Selection Mode -->
+                        <div class="sb-card mb-4">
+                            <div class="sb-card-header"><h6 class="mb-0">Configuration</h6></div>
+                            <div class="sb-card-body">
+                                <div class="row g-3">
+                                    <!-- Group -->
+                                    <div class="col-md-6">
+                                        <label class="form-label">Customization Group <span class="text-danger">*</span></label>
+                                        <select th:field="*{customizationGroup}" class="form-select"
+                                                th:classappend="${#fields.hasErrors('customizationGroup')} ? 'is-invalid' : ''">
+                                            <option value="">Select Group</option>
+                                            <option th:each="grp : ${customizationGroups}"
+                                                    th:value="${grp.name()}"
+                                                    th:text="${grp.name()}"></option>
+                                        </select>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('customizationGroup')}" th:errors="*{customizationGroup}"></div>
+                                        <small class="text-muted">
+                                            Pizza: SIZE, BASE, MEAT, TOPPING |
+                                            Burger: PROTEIN, INGREDIENT, SAUCE |
+                                            Kottu: PROTEIN, CHEESE, INGREDIENT, SAUCE, OTHER |
+                                            Drinks: DRINK_SIZE, ICE, SUGAR, INGREDIENT
+                                        </small>
+                                    </div>
+
+                                    <!-- Selection Mode -->
+                                    <div class="col-md-3">
+                                        <label class="form-label">Selection Mode <span class="text-danger">*</span></label>
+                                        <select th:field="*{selectionMode}" class="form-select">
+                                            <option th:each="mode : ${selectionModes}"
+                                                    th:value="${mode.name()}"
+                                                    th:text="${mode.name()}"></option>
+                                        </select>
+                                        <small class="text-muted">SINGLE = only one choice; MULTIPLE = combine freely</small>
+                                    </div>
+
+                                    <!-- Available toggle -->
+                                    <div class="col-md-3">
+                                        <label class="form-label d-block">Available to Managers</label>
+                                        <div class="form-check form-switch mt-2">
+                                            <input class="form-check-input" type="checkbox" th:field="*{available}" id="availableCheck">
+                                            <label class="form-check-label" for="availableCheck">Active</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right column — Applies To -->
+                    <div class="col-xl-4">
+                        <div class="sb-card mb-4">
+                            <div class="sb-card-header"><h6 class="mb-0">Applies To</h6></div>
+                            <div class="sb-card-body">
+                                <p class="text-muted small mb-3">
+                                    Choose either a <strong>Category</strong> (for all items in that category)
+                                    OR a specific <strong>Menu Item</strong> (e.g. Cheese Kottu only).
+                                    Do not select both.
+                                </p>
+
+                                <!-- Category -->
+                                <div class="mb-3">
+                                    <label class="form-label">Category (category-wide)</label>
+                                    <select th:field="*{categoryId}" class="form-select" id="categorySelect">
+                                        <option value="">None</option>
+                                        <option th:each="cat : ${categories}"
+                                                th:value="${cat.id}"
+                                                th:text="${cat.name}"></option>
+                                    </select>
+                                </div>
+
+                                <!-- OR divider -->
+                                <div class="text-center text-muted small fw-bold my-2">— OR —</div>
+
+                                <!-- Menu Item -->
+                                <div class="mb-3">
+                                    <label class="form-label">Specific Menu Item</label>
+                                    <select th:field="*{menuItemId}" class="form-select" id="menuItemSelect">
+                                        <option value="">None</option>
+                                        <option th:each="mi : ${menuItems}"
+                                                th:value="${mi.id}"
+                                                th:text="${mi.name + ' (' + (mi.category != null ? mi.category.name : 'General') + ')'}"></option>
+                                    </select>
+                                    <small class="text-muted">Use this for Cheese Kottu-specific options only.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-sb-primary py-2 fw-semibold"
+                                    th:text="${isEdit ? 'Update Option' : 'Save Option'}">Save</button>
+                            <a th:href="@{/menu/customization}" class="btn btn-light py-2">Cancel</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+        document.querySelector('.sb-main').classList.toggle('expanded');
+    });
+
+    // Clear the other select when one is chosen (avoid selecting both)
+    const catSel = document.getElementById('categorySelect');
+    const itemSel = document.getElementById('menuItemSelect');
+    catSel?.addEventListener('change', function() {
+        if (this.value) itemSel.value = '';
+    });
+    itemSel?.addEventListener('change', function() {
+        if (this.value) catSel.value = '';
+    });
+</script>
+</body>
+</html>

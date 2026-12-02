@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('My profile')}"></head>
+<body>
+
+<header th:replace="~{fragments/nav :: topbar('profile')}"></header>
+
+<main>
+  <div class="container narrow">
+    <h1>My Profile</h1>
+
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <section class="card profile-card">
+      <div class="profile-avatar" aria-hidden="true" th:text="${#strings.substring(customer.name, 0, 1)}">J</div>
+
+      <dl class="detail-list">
+        <div><dt>Name</dt><dd th:text="${customer.name}">John Perera</dd></div>
+        <div><dt>Email</dt><dd th:text="${customer.email}">john@email.com</dd></div>
+        <div><dt>Phone Number</dt><dd th:text="${customer.phoneNumber != null} ? ${customer.phoneNumber} : 'Not set'">0771234567</dd></div>
+        <div><dt>Delivery Address</dt><dd th:text="${customer.address != null} ? ${customer.address} : 'Not set'">123 Main Street, Colombo</dd></div>
+        <div>
+          <dt>Location</dt>
+          <dd>
+            <span th:if="${customer.hasLocation()}">📍 Location saved</span>
+            <span class="muted" th:unless="${customer.hasLocation()}">No map location saved</span>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="button-row">
+        <a th:href="@{/customer/profile/edit}" class="btn btn-primary">Edit Profile</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

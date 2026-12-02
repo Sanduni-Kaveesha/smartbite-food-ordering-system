@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Order confirmed')}"></head>
+<body>
+
+<header th:replace="~{fragments/nav :: topbar('orders')}"></header>
+
+<main>
+  <div class="container narrow">
+
+    <div class="confirmation-hero">
+      <img class="confirmation-logo" th:src="@{/images/smartbite-logo.jpg}" alt="Smart-Bite">
+      <div class="confirmation-tick" aria-hidden="true">✓</div>
+      <h1>Order Confirmed!</h1>
+      <p>Thank you for ordering from Smart-Bite.</p>
+    </div>
+
+    <section class="card">
+      <dl class="detail-list">
+        <div><dt>Order Reference</dt><dd class="order-ref" th:text="${order.orderReference}">SB-20261001-0001</dd></div>
+        <div><dt>Order Date</dt><dd th:text="${#temporals.format(order.orderDate, 'dd MMMM yyyy')}">01 October 2026</dd></div>
+        <div>
+          <dt>Delivery Address</dt>
+          <dd>
+            <span th:text="${order.deliveryAddress != null and !order.deliveryAddress.isEmpty()} ? ${order.deliveryAddress} : 'Not recorded'">123 Main Street, Colombo</span>
+            <span class="pin-note" th:if="${order.hasDeliveryLocation()}">📍 Location selected</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Payment Method</dt>
+          <dd th:text="${order.payment != null and order.payment.paymentMethod != null ? order.payment.paymentMethod.name : 'Cash on Delivery'}">Cash on Delivery</dd>
+        </div>
+        <div>
+          <dt>Payment Status</dt>
+          <dd>
+            <span class="status-pill" th:if="${order.payment != null and order.payment.status != null}"
+                  th:classappend="'pay-' + ${#strings.toLowerCase(order.payment.status)}"
+                  th:text="${order.payment.status}">PENDING</span>
+            <span class="status-pill pay-pending" th:if="${order.payment == null or order.payment.status == null}">PENDING</span>
+            <span class="muted" th:if="${order.payment != null and order.payment.transactionReference != null}"
+                  th:text="'Ref: ' + ${order.payment.transactionReference}">Ref: PP-123456</span>
+          </dd>
+        </div>
+        <div><dt>Order Status</dt><dd><span class="status-pill" th:classappend="'status-' + ${#strings.toLowerCase(order.status)}" th:text="${order.status}">PENDING</span></dd></div>
+      </dl>
+
+      <h2 class="section-title">Items</h2>
+      <ul class="review-items">
+        <li th:each="item : ${order.orderItems}">
+          <span class="review-item-name">
+            <span th:text="${item.menuItemName != null ? item.menuItemName : (item.menuItem != null ? item.menuItem.name : 'Item')}">Classic Burger</span>
+            <div th:if="${item.notes != null and !item.notes.isEmpty()}"
+                 class="small text-muted" style="font-size: 0.85rem;"
+                 th:text="${item.notes}">Customizations</div>
+            <span class="muted">
+              <span th:text="${item.quantity}">2</span> × Rs.
+              <span th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 2, 'POINT')}">850.00</span>
+            </span>
+          </span>
+          <span th:text="'Rs. ' + ${#numbers.formatDecimal(item.subtotal, 1, 'COMMA', 2, 'POINT')}">Rs. 1,700.00</span>
+        </li>
+      </ul>
+
+      <div class="summary-row summary-total">
+        <span>Total</span>
+        <span th:text="'Rs. ' + ${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 2, 'POINT')}">Rs. 2,800.00</span>
+      </div>
+    </section>
+
+    <div class="button-row center">
+      <a th:href="@{/customer/orders}" class="btn btn-primary">View Order History</a>
+      <a th:href="@{/customer/menu}" class="btn btn-outline">Continue Shopping</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

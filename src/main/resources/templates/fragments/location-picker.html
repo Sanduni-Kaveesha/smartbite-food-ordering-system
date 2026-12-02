@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Delivery location picker (Leaflet + OpenStreetMap). All the map code is in
+  static/js/location-picker.js - to change map provider, edit only that file.
+
+  Use:
+  <div th:replace="~{fragments/location-picker :: picker('#latitude', '#longitude', '#address', 'map-body', false)}"></div>
+
+  Arguments: CSS selectors of the hidden latitude / longitude inputs and of the
+  address field, the id for the collapsible body, and whether it starts collapsed.
+-->
+<div th:fragment="picker(latField, lngField, addressField, bodyId, collapsed)"
+     class="location-picker" data-location-picker
+     th:attr="data-lat-input=${latField},data-lng-input=${lngField},data-address-input=${addressField}">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script th:src="@{/js/location-picker.js}" defer></script>
+
+  <p class="location-status" data-location-status>No map location selected.</p>
+
+  <div class="location-picker-body" th:id="${bodyId}" th:hidden="${collapsed}">
+    <div class="location-search">
+      <input type="search" class="location-search-input" data-location-search
+             placeholder="Search for a place or street…" aria-label="Search for a location">
+      <button type="button" class="btn btn-secondary btn-sm" data-location-search-btn>Search</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-location-gps>Use my location</button>
+    </div>
+
+    <div class="location-map" data-location-map role="application"
+         aria-label="Map. Click to place the delivery pin."></div>
+
+    <p class="location-selected-address" data-location-address-label></p>
+
+    <div class="location-actions">
+      <button type="button" class="btn btn-outline btn-sm" data-location-clear>Clear map location</button>
+      <span class="form-hint">Click the map or drag the pin. The address box above is filled with the pin's address (you can still edit it).</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

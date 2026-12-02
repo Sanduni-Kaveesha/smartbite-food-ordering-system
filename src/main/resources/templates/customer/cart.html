@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Your cart')}"></head>
+<body>
+
+<header th:replace="~{fragments/nav :: topbar('cart')}"></header>
+
+<main>
+  <div class="container">
+    <h1>Your cart</h1>
+
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="alert alert-error" role="alert" th:each="notice : ${notices}" th:text="${notice}"></div>
+
+    <div class="empty-state" th:if="${cartEmpty}">
+      <h3>Your cart is empty.</h3>
+      <p>Add something delicious from the menu.</p>
+      <a th:href="@{/customer/menu}" class="btn btn-primary">Browse Menu</a>
+    </div>
+
+    <div class="cart-layout" th:unless="${cartEmpty}">
+
+      <div class="card table-card">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Subtotal</th>
+              <th><span class="sr-only">Remove</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="line : ${lines}" th:classappend="${!line.available} ? 'is-unavailable'">
+              <td data-label="Item">
+                <span class="cart-item-name" th:text="${line.menuItem.name}">Classic Burger</span>
+                <div th:if="${line.customizationNotes != null and !line.customizationNotes.isEmpty()}"
+                     class="small text-muted mt-1" style="font-size: 0.85rem;">
+                  <i class="bi bi-sliders me-1 text-primary"></i><span th:text="${line.customizationNotes}">Options</span>
+                </div>
+                <span class="badge badge-unavailable mt-1" th:unless="${line.available}">Unavailable</span>
+              </td>
+              <td data-label="Price"
+                  th:text="'Rs. ' + ${#numbers.formatDecimal(line.unitPrice, 1, 'COMMA', 2, 'POINT')}">Rs. 850.00</td>
+
+              <td data-label="Quantity">
+                <div class="qty-control">
+                  <form th:action="@{/customer/cart/update}" method="post">
+                    <input type="hidden" name="cartKey" th:value="${line.cartKey}">
+                    <input type="hidden" name="menuItemId" th:value="${line.menuItem.menuItemId}">
+                    <input type="hidden" name="quantity" th:value="${line.quantity - 1}">
+                    <button type="submit" class="qty-btn" aria-label="Decrease quantity"
+                            th:disabled="${line.quantity le 1}">−</button>
+                  </form>
+
+                  <form th:action="@{/customer/cart/update}" method="post" class="qty-form">
+                    <input type="hidden" name="cartKey" th:value="${line.cartKey}">
+                    <input type="hidden" name="menuItemId" th:value="${line.menuItem.menuItemId}">
+                    <input type="number" name="quantity" th:value="${line.quantity}" min="1" th:max="${maxQuantity}"
+                           aria-label="Quantity">
+                    <button type="submit" class="btn btn-outline btn-xs">Update</button>
+                  </form>
+
+                  <form th:action="@{/customer/cart/update}" method="post">
+                    <input type="hidden" name="cartKey" th:value="${line.cartKey}">
+                    <input type="hidden" name="menuItemId" th:value="${line.menuItem.menuItemId}">
+                    <input type="hidden" name="quantity" th:value="${line.quantity + 1}">
+                    <button type="submit" class="qty-btn" aria-label="Increase quantity"
+                            th:disabled="${line.quantity ge maxQuantity}">+</button>
+                  </form>
+                </div>
+              </td>
+
+              <td data-label="Subtotal" class="strong"
+                  th:text="'Rs. ' + ${#numbers.formatDecimal(line.subtotal, 1, 'COMMA', 2, 'POINT')}">Rs. 1,700.00</td>
+
+              <td data-label="">
+                <form th:action="@{/customer/cart/remove}" method="post"
+                      th:attr="data-confirm='Remove ' + ${line.menuItem.name} + ' from your cart?'">
+                  <input type="hidden" name="cartKey" th:value="${line.cartKey}">
+                  <input type="hidden" name="menuItemId" th:value="${line.menuItem.menuItemId}">
+                  <button type="submit" class="btn btn-outline btn-xs">Remove</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="card summary-card">
+        <h2>Order Summary</h2>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span th:text="'Rs. ' + ${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">Rs. 2,500.00</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>TOTAL</span>
+          <span th:text="'Rs. ' + ${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">Rs. 2,500.00</span>
+        </div>
+
+        <a th:href="@{/customer/order/review}" class="btn btn-primary btn-block"
+           th:unless="${hasUnavailableItems}">Proceed to Review</a>
+        <button type="button" class="btn btn-primary btn-block" disabled
+                th:if="${hasUnavailableItems}">Remove unavailable items to continue</button>
+
+        <a th:href="@{/customer/menu}" class="btn btn-outline btn-block">Continue Shopping</a>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitchen Dashboard | SmartBite</title>
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<!-- Top Navigation Header -->
+<header class="app-header">
+    <div class="brand-section">
+        <div class="brand-icon-box">
+            <i data-lucide="utensils-crossed" style="width: 24px; height: 24px;"></i>
+        </div>
+        <div>
+            <h1 class="brand-title">SmartBite Kitchen</h1>
+            <p class="brand-sub" id="headerSubtitle">Completed Orders History &amp; Audits</p>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <!-- Supervisor Shift Pill -->
+        <div class="supervisor-pill">
+            <div class="supervisor-avatar">
+                <i data-lucide="user" style="width: 18px; height: 18px;"></i>
+            </div>
+            <div class="supervisor-info">
+                <span class="supervisor-name" th:text="${supervisorName != null ? supervisorName : 'Shali Kulathunga'}">Shali Kulathunga</span>
+                <span class="supervisor-shift" th:text="${supervisorShift != null ? supervisorShift : 'Shift: Evening Shift (02:00 PM - 10:00 PM)'}">Shift: Evening Shift (02:00 PM - 10:00 PM)</span>
+            </div>
+        </div>
+
+        <div class="clock-display">
+            <p class="clock-date" id="clockDate">--</p>
+            <p class="clock-time" id="clockTime">--</p>
+        </div>
+
+        <form th:action="@{/logout}" method="post" style="display: inline; margin: 0;">
+            <button type="submit" class="btn-logout" title="Sign out">
+                <i data-lucide="log-out" style="width: 16px; height: 16px;"></i>
+                <span>Logout</span>
+            </button>
+        </form>
+    </div>
+</header>
+
+<!-- Kitchen Tabs Navigation: Live Kitchen Board | Completed Orders History | Staff Management -->
+<nav class="kitchen-tabs-nav">
+    <button type="button" class="kitchen-tab-btn" id="tabLiveBtn" onclick="switchKitchenTab('live')">
+        <i data-lucide="columns-3" style="width: 18px; height: 18px;"></i>
+        <span>Live Kitchen Board</span>
+    </button>
+    <button type="button" class="kitchen-tab-btn active" id="tabHistoryBtn" onclick="switchKitchenTab('history')">
+        <i data-lucide="check-check" style="width: 18px; height: 18px;"></i>
+        <span>Completed Orders History</span>
+    </button>
+    <button type="button" class="kitchen-tab-btn" id="tabStaffBtn" onclick="switchKitchenTab('staff')">
+        <i data-lucide="users" style="width: 18px; height: 18px;"></i>
+        <span>Staff Management</span>
+    </button>
+</nav>
+
+<!-- Main Dashboard Content -->
+<main class="dashboard-main">
+
+    <!-- ── TAB 1: COMPLETED ORDERS HISTORY ──────────────────────── -->
+    <div id="viewHistory" class="tab-content-view">
+        <!-- 3 Stat Cards matching screenshot -->
+        <section class="history-stats-grid">
+            <!-- Total Completed Orders -->
+            <div class="history-stat-card">
+                <div class="history-stat-icon history-stat-icon-green">
+                    <i data-lucide="package" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <h3 class="history-stat-title">TOTAL COMPLETED ORDERS</h3>
+                    <p class="history-stat-value" id="historyStatTotalCompleted">0</p>
+                </div>
+            </div>
+
+            <!-- Completed Today -->
+            <div class="history-stat-card">
+                <div class="history-stat-icon history-stat-icon-blue">
+                    <i data-lucide="calendar" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <h3 class="history-stat-title">COMPLETED TODAY</h3>
+                    <p class="history-stat-value" id="historyStatCompletedToday">0</p>
+                </div>
+            </div>
+
+            <!-- Average Prep Time -->
+            <div class="history-stat-card">
+                <div class="history-stat-icon history-stat-icon-yellow">
+                    <i data-lucide="clock" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <h3 class="history-stat-title">AVERAGE PREPARATION TIME</h3>
+                    <p class="history-stat-value" id="historyStatAvgPrep">--</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filter Controls -->
+        <section class="history-filter-bar">
+            <div class="history-search-box">
+                <i data-lucide="search" style="width: 18px; height: 18px;"></i>
+                <input
+                        type="text"
+                        id="historySearchInput"
+                        class="history-search-input"
+                        placeholder="Search by Order ID or Customer Name..."
+                />
+            </div>
+
+            <div class="history-dropdown-filters">
+                <div class="history-filter-item">
+                    <label for="historyPeriodFilter">Period:</label>
+                    <select id="historyPeriodFilter" class="history-filter-select">
+                        <option value="ALL">All Completed</option>
+                        <option value="TODAY">Today</option>
+                        <option value="WEEK">This Week</option>
+                        <option value="MONTH">This Month</option>
+                    </select>
+                </div>
+
+                <div class="history-filter-item">
+                    <label for="historyTypeFilter">Type:</label>
+                    <select id="historyTypeFilter" class="history-filter-select">
+                        <option value="ALL">All Types</option>
+                        <option value="Dine-in">Dine-in</option>
+                        <option value="Takeaway">Takeaway</option>
+                        <option value="Delivery">Delivery</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Completed Orders Audit Table -->
+        <section class="history-table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>ORDER NUMBER</th>
+                        <th>ORDER TYPE</th>
+                        <th>CUSTOMER</th>
+                        <th>ITEMS ORDERED</th>
+                        <th>PLACED AT</th>
+                        <th>COMPLETED AT</th>
+                        <th>PREP DURATION</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                    <tr>
+                        <td colspan="8" style="text-align: center; color: #9ca3af; padding: 2rem;">Loading completed orders...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <!-- ── TAB 2: LIVE KITCHEN BOARD ────────────────────────────── -->
+    <div id="viewLive" class="tab-content-view" style="display: none;">
+        <!-- Top bar with Add Order button -->
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+            <button id="btnAddNewOrder" class="btn-primary">
+                <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
+                Add New Order
+            </button>
+        </div>
+
+        <!-- Dashboard Aggregate Stats -->
+        <section class="stats-grid">
+            <!-- Active Orders -->
+            <div class="stat-card">
+                <div class="stat-icon-wrapper stat-icon-blue">
+                    <i data-lucide="layout-list" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <h3 class="stat-label">Active Orders</h3>
+                    <p class="stat-value" id="statActiveOrders">0</p>
+                </div>
+            </div>
+
+            <!-- Completed Today -->
+            <div class="stat-card">
+                <div class="stat-icon-wrapper stat-icon-green">
+                    <i data-lucide="check-circle-2" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <h3 class="stat-label">Completed Today</h3>
+                    <p class="stat-value" id="statCompletedToday">0</p>
+                </div>
+            </div>
+
+            <!-- Avg Prep Time -->
+            <div class="stat-card">
+                <div class="stat-icon-wrapper stat-icon-yellow">
+                    <i data-lucide="clock" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <h3 class="stat-label">Avg Prep Time</h3>
+                    <p class="stat-value" id="statAvgPrep">--</p>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="activity-card">
+                <div class="activity-header">
+                    <i data-lucide="activity" style="width: 16px; height: 16px;"></i>
+                    <h3>Recent Activity</h3>
+                </div>
+                <div class="activity-list" id="recentActivityList">
+                    <p style="color: #9ca3af; font-style: italic;">Loading activity...</p>
+                </div>
+                <div class="activity-bg-icon">
+                    <i data-lucide="activity" style="width: 80px; height: 80px;"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filter Controls -->
+        <section class="filter-bar" style="margin-top: 1.5rem;">
+            <div class="search-box">
+                <i data-lucide="search" style="width: 18px; height: 18px;"></i>
+                <input
+                        type="text"
+                        id="searchInput"
+                        class="search-input"
+                        placeholder="Search by Order ID or Customer..."
+                />
+            </div>
+
+            <div class="dropdown-filters">
+                <div class="filter-group">
+                    <label for="statusFilterSelect">Status:</label>
+                    <select id="statusFilterSelect" class="filter-select">
+                        <option value="ALL">All Status</option>
+                        <option value="NEW">New</option>
+                        <option value="PREPARING">Preparing</option>
+                        <option value="READY">Ready</option>
+                        <option value="COMPLETED">Completed</option>
+                        <option value="CANCELLED">Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="typeFilterSelect">Type:</label>
+                    <select id="typeFilterSelect" class="filter-select">
+                        <option value="ALL">All Types</option>
+                        <option value="Dine-in">Dine-in</option>
+                        <option value="Takeaway">Takeaway</option>
+                        <option value="Delivery">Delivery</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Kanban Board 4 Columns -->
+        <section class="kanban-grid" style="margin-top: 1.5rem;">
+            <!-- NEW ORDERS -->
+            <div class="kanban-column">
+                <div class="column-header col-header-new">
+                    <span>NEW ORDERS</span>
+                    <span class="column-count-badge" id="countNew">0</span>
+                </div>
+                <div class="column-cards-container custom-scrollbar" id="colNewCards">
+                    <div class="empty-column-msg">Loading orders...</div>
+                </div>
+            </div>
+
+            <!-- PREPARING -->
+            <div class="kanban-column">
+                <div class="column-header col-header-prep">
+                    <span>PREPARING</span>
+                    <span class="column-count-badge" id="countPrep">0</span>
+                </div>
+                <div class="column-cards-container custom-scrollbar" id="colPrepCards">
+                    <div class="empty-column-msg">Loading orders...</div>
+                </div>
+            </div>
+
+            <!-- READY -->
+            <div class="kanban-column">
+                <div class="column-header col-header-ready">
+                    <span>READY</span>
+                    <span class="column-count-badge" id="countReady">0</span>
+                </div>
+                <div class="column-cards-container custom-scrollbar" id="colReadyCards">
+                    <div class="empty-column-msg">Loading orders...</div>
+                </div>
+            </div>
+
+            <!-- COMPLETED -->
+            <div class="kanban-column">
+                <div class="column-header col-header-comp">
+                    <span>COMPLETED</span>
+                    <span class="column-count-badge" id="countComp">0</span>
+                </div>
+                <div class="column-cards-container custom-scrollbar" id="colCompCards">
+                    <div class="empty-column-msg">Loading orders...</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ── TAB 3: STAFF MANAGEMENT (CRUD & CATEGORY TASK ASSIGNMENTS) ── -->
+    <div id="viewStaff" class="tab-content-view" style="display: none;">
+        <!-- Header & Action -->
+        <div class="staff-overview-header">
+            <div>
+                <h2 style="font-size: 1.25rem; font-weight: 700; color: #111827; display: flex; align-items: center; gap: 0.5rem;">
+                    Kitchen Line Staff &amp; Preparation Tasks
+                    <span style="background: #ffedd5; color: #c2410c; font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 9999px; font-weight: 600;">
+                        Head Supervisor Control
+                    </span>
+                </h2>
+                <p style="font-size: 0.85rem; color: #6b7280; margin-top: 0.25rem;">
+                    Create preparation tasks, assign line staff according to food categories, monitor workflows, and update task statuses.
+                </p>
+            </div>
+            <div>
+                <button type="button" class="btn-primary" onclick="openCreateTaskModal()">
+                    <i data-lucide="plus-circle" style="width: 18px; height: 18px;"></i>
+                    Create &amp; Assign Preparation Task
+                </button>
+            </div>
+        </div>
+
+        <!-- Staff Management Summary Cards -->
+        <section class="stats-grid" style="margin-bottom: 2rem;">
+            <div class="stat-card">
+                <div class="stat-icon-wrapper stat-icon-blue">
+                    <i data-lucide="users" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <h3 class="stat-label">Total Line Chefs</h3>
+                    <p class="stat-value" id="statStaffTotal">5</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon-wrapper stat-icon-yellow">
+                    <i data-lucide="clipboard-list" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <h3 class="stat-label">Assigned Tasks</h3>
+                    <p class="stat-value" id="statStaffAssigned">0</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon-wrapper stat-icon-yellow" style="background-color: #ffedd5; color: #ea580c;">
+                    <i data-lucide="flame" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <h3 class="stat-label">In Preparation</h3>
+                    <p class="stat-value" id="statStaffInPrep">0</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon-wrapper stat-icon-green">
+                    <i data-lucide="check-circle-2" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <h3 class="stat-label">Tasks Completed Today</h3>
+                    <p class="stat-value" id="statStaffCompletedToday">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Five Kitchen Members Section -->
+        <div style="margin-bottom: 0.75rem;">
+            <h3 style="font-size: 1rem; font-weight: 700; color: #1f2937; display: flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="chef-hat" style="width: 18px; height: 18px; color: #ea580c;"></i>
+                Active Kitchen Line Staff (5 Members)
+            </h3>
+        </div>
+        <div class="staff-grid" id="staffMembersGrid">
+            <!-- Dynamically populated 5 line chefs -->
+        </div>
+
+        <!-- Preparation Tasks & Staff Assignments Monitoring Table (READ) -->
+        <div style="margin-top: 1rem; margin-bottom: 0.75rem;">
+            <h3 style="font-size: 1rem; font-weight: 700; color: #1f2937; display: flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="list-checks" style="width: 18px; height: 18px; color: #ea580c;"></i>
+                Monitor Preparation Tasks &amp; Staff Assignments
+            </h3>
+        </div>
+
+        <!-- Task Table Filters -->
+        <section class="history-filter-bar">
+            <div class="history-search-box">
+                <i data-lucide="search" style="width: 18px; height: 18px;"></i>
+                <input
+                        type="text"
+                        id="taskSearchInput"
+                        class="history-search-input"
+                        placeholder="Search by Task #, Category, or Chef..."
+                />
+            </div>
+
+            <div class="history-dropdown-filters">
+                <div class="history-filter-item">
+                    <label for="taskCategoryFilter">Category:</label>
+                    <select id="taskCategoryFilter" class="history-filter-select">
+                        <option value="ALL">All Categories</option>
+                        <option value="Burgers">Burgers &amp; Grills</option>
+                        <option value="Pizza">Pizza &amp; Bakery</option>
+                        <option value="Kottu">Kottu &amp; Asian</option>
+                        <option value="Rice Dishes">Rice &amp; Curries</option>
+                        <option value="Beverages">Beverages &amp; Cold Prep</option>
+                    </select>
+                </div>
+
+                <div class="history-filter-item">
+                    <label for="taskStatusFilter">Status:</label>
+                    <select id="taskStatusFilter" class="history-filter-select">
+                        <option value="ALL">All Status</option>
+                        <option value="ASSIGNED">Assigned</option>
+                        <option value="IN_PREPARATION">In Preparation</option>
+                        <option value="READY">Ready</option>
+                        <option value="COMPLETED">Completed</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tasks Table -->
+        <section class="history-table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>TASK #</th>
+                        <th>FOOD CATEGORY</th>
+                        <th>TASK &amp; INSTRUCTIONS</th>
+                        <th>CUSTOMER ORDER</th>
+                        <th>ASSIGNED CHEF</th>
+                        <th>PRIORITY</th>
+                        <th>STATUS</th>
+                        <th>EST. TIME</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="tasksTableBody">
+                    <tr>
+                        <td colspan="9" style="text-align: center; color: #9ca3af; padding: 2.5rem;">Loading staff tasks...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+</main>
+
+<!-- Autocomplete Menu Items Datalist -->
+<datalist id="menuItemsDatalist"></datalist>
+
+<!-- Modal: Order Details -->
+<div id="orderDetailsModal" class="modal-overlay hidden">
+    <div class="modal-content modal-content-large">
+        <div class="modal-header">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.25rem;">
+                    <h2 class="modal-title" style="font-size: 1.5rem;" id="detailsOrderNum">ORD-0000</h2>
+                    <span id="detailsStatusBadge" class="order-type-badge badge-dinein">NEW</span>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; font-size: 0.875rem; color: #6b7280;">
+                    <span style="display: flex; align-items: center; gap: 0.25rem;">
+                        <i data-lucide="clock" style="width: 16px; height: 16px;"></i>
+                        <span id="detailsCreatedAt">--</span>
+                    </span>
+                    <span style="background: rgba(229, 231, 235, 0.5); padding: 0.125rem 0.5rem; border-radius: 0.25rem; display: flex; align-items: center; gap: 0.25rem;">
+                        <i data-lucide="hash" style="width: 14px; height: 14px;"></i>
+                        <span id="detailsOrderType">Dine-in</span>
+                    </span>
+                    <span id="detailsCustomerNameWrapper" style="display: none; align-items: center; gap: 0.25rem;">
+                        <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+                        <span id="detailsCustomerName">--</span>
+                    </span>
+                </div>
+            </div>
+            <button class="modal-close-btn" onclick="closeDetailsModal()">
+                <i data-lucide="x" style="width: 24px; height: 24px;"></i>
+            </button>
+        </div>
+
+        <div class="modal-body custom-scrollbar">
+            <div class="details-layout">
+                <div>
+                    <!-- Special Instructions if any -->
+                    <div id="detailsSpecialBox" class="special-instruction-box" style="margin-bottom: 1.5rem; display: none;">
+                        <i data-lucide="alert-triangle" style="width: 24px; height: 24px;"></i>
+                        <div>
+                            <div class="special-instruction-title">Special Instructions</div>
+                            <p id="detailsSpecialText" class="special-instruction-text">--</p>
+                        </div>
+                    </div>
+
+                    <!-- Items section -->
+                    <h3 style="font-size: 1.125rem; font-weight: 700; color: #111827; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                        Order Items
+                        <span id="detailsItemCount" style="background: #f3f4f6; color: #4b5563; font-size: 0.875rem; padding: 0.125rem 0.5rem; border-radius: 9999px;">0</span>
+                    </h3>
+                    <div id="detailsItemsList"></div>
+                </div>
+
+                <!-- Timeline sidebar -->
+                <div style="border-left: 1px solid #f3f4f6; padding-left: 1.5rem;">
+                    <h3 style="font-size: 0.75rem; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">
+                        Order Timeline
+                    </h3>
+                    <div id="detailsTimeline" class="timeline-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer" style="justify-content: space-between;">
+            <div style="display: flex; gap: 0.5rem;">
+                <button class="btn-secondary" style="display: inline-flex; align-items: center; gap: 0.5rem;" onclick="openEditOrderModal()">
+                    <i data-lucide="file-edit" style="width: 18px; height: 18px;"></i>
+                    Edit
+                </button>
+                <button id="detailsBtnCancel" class="btn-secondary" style="color: #dc2626; border-color: #fecaca; display: inline-flex; align-items: center; gap: 0.5rem;" onclick="handleCancelOrder()">
+                    <i data-lucide="x-circle" style="width: 18px; height: 18px;"></i>
+                    Cancel
+                </button>
+                <button id="detailsBtnDelete" class="btn-secondary" style="color: #dc2626; border-color: #fecaca; display: none; align-items: center; gap: 0.5rem;" onclick="handleDeleteOrder()">
+                    <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
+                    Delete
+                </button>
+            </div>
+            <div id="detailsActionButtonsRight" style="display: flex; gap: 0.5rem;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Create / Edit Order -->
+<div id="orderFormModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="orderFormTitle" class="modal-title">Create New Order</h2>
+            <button class="modal-close-btn" onclick="closeOrderFormModal()">
+                <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+            </button>
+        </div>
+
+        <div class="modal-body custom-scrollbar">
+            <div id="formErrorAlert" class="form-error-alert" style="display: none;">
+                <span style="font-weight: 700;">Error:</span>
+                <span id="formErrorMessage"></span>
+            </div>
+
+            <form id="orderForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="formOrderNumber">Order ID *</label>
+                        <input type="text" id="formOrderNumber" class="form-input" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="formOrderType">Order Type *</label>
+                        <select id="formOrderType" class="form-select">
+                            <option value="Dine-in">Dine-in</option>
+                            <option value="Takeaway">Takeaway</option>
+                            <option value="Delivery">Delivery</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="formTableNumberGroup">
+                        <label class="form-label" for="formTableNumber">Table Number</label>
+                        <input type="text" id="formTableNumber" class="form-input" placeholder="e.g. 05" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="formCustomerName">Customer Name</label>
+                        <input type="text" id="formCustomerName" class="form-input" placeholder="Optional" />
+                    </div>
+                </div>
+
+                <div class="form-section-divider">
+                    <div class="items-section-header">
+                        <h3 class="items-section-title">Food Items *</h3>
+                        <button type="button" class="btn-add-item" onclick="addFormItemRow()">
+                            <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                            Add Item
+                        </button>
+                    </div>
+
+                    <div id="formItemsContainer"></div>
+                </div>
+
+                <div class="form-section-divider">
+                    <label class="form-label" for="formSpecialInstructions">Special Instructions (Entire Order)</label>
+                    <textarea
+                            id="formSpecialInstructions"
+                            class="form-textarea"
+                            rows="3"
+                            placeholder="e.g. Extra spicy, pack sauces separately"
+                    ></textarea>
+                    <div style="display: flex; justify-content: flex-end; margin-top: 0.25rem;">
+                        <span id="charCountDisplay" class="char-counter">0/500</span>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeOrderFormModal()">Cancel</button>
+            <button type="submit" form="orderForm" id="orderFormSubmitBtn" class="btn-submit">Create Order</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Create Kitchen Preparation Task (CRUD: CREATE) -->
+<div id="createTaskModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title">Create &amp; Assign Kitchen Task</h2>
+                <p style="font-size: 0.8rem; color: #6b7280;">Assign preparation tasks according to food categories to line chefs.</p>
+            </div>
+            <button class="modal-close-btn" onclick="closeCreateTaskModal()">
+                <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+            </button>
+        </div>
+
+        <div class="modal-body custom-scrollbar">
+            <div id="taskErrorAlert" class="form-error-alert" style="display: none;">
+                <span style="font-weight: 700;">Error:</span>
+                <span id="taskErrorMessage"></span>
+            </div>
+
+            <form id="createTaskForm">
+                <div class="form-grid">
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label class="form-label" for="taskTitleInput">Task Description *</label>
+                        <input type="text" id="taskTitleInput" class="form-input" placeholder="e.g. Grill 2x Beef Burgers &amp; Toast Brioche" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="taskCategorySelect">Food Category *</label>
+                        <select id="taskCategorySelect" class="form-select" required onchange="handleTaskCategoryChange()">
+                            <option value="Burgers">Burgers &amp; Grills</option>
+                            <option value="Pizza">Pizza &amp; Bakery</option>
+                            <option value="Kottu">Kottu &amp; Asian Wok</option>
+                            <option value="Rice Dishes">Rice &amp; Curries</option>
+                            <option value="Beverages">Beverages &amp; Cold Prep</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="taskStaffSelect">Assigned Line Chef *</label>
+                        <select id="taskStaffSelect" class="form-select" required>
+                            <!-- Populated with 5 kitchen line chefs -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="taskOrderSelect">Associated Customer Order</label>
+                        <select id="taskOrderSelect" class="form-select">
+                            <option value="">General Kitchen Preparation (No specific order)</option>
+                            <!-- Active orders dynamically added here -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="taskPrioritySelect">Task Priority</label>
+                        <select id="taskPrioritySelect" class="form-select">
+                            <option value="NORMAL">Normal</option>
+                            <option value="HIGH">High Priority</option>
+                            <option value="URGENT">Urgent (Immediate)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="taskMinutesInput">Est. Prep Time (Minutes)</label>
+                        <input type="number" id="taskMinutesInput" class="form-input" min="1" max="180" value="15" />
+                    </div>
+                </div>
+
+                <div class="form-section-divider">
+                    <label class="form-label" for="taskInstructionsTextarea">Supervisor Preparation Instructions</label>
+                    <textarea
+                            id="taskInstructionsTextarea"
+                            class="form-textarea"
+                            rows="3"
+                            placeholder="e.g. Cook medium well, prepare special burger sauce separately, plate hot"
+                    ></textarea>
+                </div>
+            </form>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeCreateTaskModal()">Cancel</button>
+            <button type="submit" form="createTaskForm" class="btn-submit">Assign Task</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Update Kitchen Preparation Task (CRUD: UPDATE) -->
+<div id="editTaskModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title" id="editTaskModalTitle">Update Kitchen Task</h2>
+                <p style="font-size: 0.8rem; color: #6b7280;">Modify preparation status, reassign chef, or update instructions.</p>
+            </div>
+            <button class="modal-close-btn" onclick="closeEditTaskModal()">
+                <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+            </button>
+        </div>
+
+        <div class="modal-body custom-scrollbar">
+            <input type="hidden" id="editTaskId" />
+            <form id="editTaskForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="editTaskStatusSelect">Preparation Status *</label>
+                        <select id="editTaskStatusSelect" class="form-select">
+                            <option value="ASSIGNED">Assigned (Waiting to Start)</option>
+                            <option value="IN_PREPARATION">In Preparation (Cooking)</option>
+                            <option value="READY">Ready (Plated)</option>
+                            <option value="COMPLETED">Completed</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="editTaskStaffSelect">Reassign Line Chef</label>
+                        <select id="editTaskStaffSelect" class="form-select">
+                            <!-- Populated with 5 kitchen line chefs -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="editTaskPrioritySelect">Priority</label>
+                        <select id="editTaskPrioritySelect" class="form-select">
+                            <option value="NORMAL">Normal</option>
+                            <option value="HIGH">High Priority</option>
+                            <option value="URGENT">Urgent</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="editTaskMinutesInput">Est. Minutes</label>
+                        <input type="number" id="editTaskMinutesInput" class="form-input" min="1" max="180" />
+                    </div>
+                </div>
+
+                <div class="form-section-divider">
+                    <label class="form-label" for="editTaskInstructionsTextarea">Updated Instructions</label>
+                    <textarea
+                            id="editTaskInstructionsTextarea"
+                            class="form-textarea"
+                            rows="3"
+                    ></textarea>
+                </div>
+            </form>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeEditTaskModal()">Cancel</button>
+            <button type="submit" form="editTaskForm" class="btn-submit">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- App Logic -->
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+</body>
+</html>

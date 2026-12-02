@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Notifications - SmartBite</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #172554;
+        }
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        input {
+            padding: 10px;
+            width: 200px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-left: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #f97316;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #ea580c;
+        }
+
+        .notification {
+            background: white;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #f97316;
+        }
+
+        .notification h3 {
+            margin-top: 0;
+            color: #172554;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #15803d;
+        }
+
+        .message {
+            margin-top: 10px;
+            color: #374151;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 15px;
+            text-decoration: none;
+            color: white;
+            background: #172554;
+            padding: 10px 18px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .back-btn:hover {
+            background: #1e3a5f;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/dispatch" class="back-btn">
+        &larr; Back to Delivery Dashboard
+    </a>
+
+    <h1>SmartBite Customer Notifications</h1>
+
+    <p style="text-align: center; color: #666; margin-bottom: 20px;">
+        Check the latest real-time updates about your food delivery.
+    </p>
+
+    <div class="search-box">
+        <label for="orderId">
+            <strong>Enter Order ID:</strong>
+        </label>
+        <input
+                type="number"
+                id="orderId"
+                placeholder="Example: 100"
+                value="100"
+        >
+        <button onclick="loadNotifications()">
+            View Notifications
+        </button>
+    </div>
+
+    <h2 style="margin-bottom: 8px;">
+        Latest Updates
+    </h2>
+
+    <div id="notificationCount"
+         style="font-weight: bold; margin-bottom: 15px; color: #4b5563;">
+    </div>
+
+    <div id="notifications"></div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        loadNotifications();
+    });
+
+    async function loadNotifications() {
+        const orderId = document.getElementById("orderId").value;
+        const notificationArea = document.getElementById("notifications");
+
+        if (!orderId) {
+            notificationArea.innerHTML = "<div class='empty'>Please enter an Order ID.</div>";
+            document.getElementById("notificationCount").textContent = "";
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/notifications/order/" + orderId);
+            if (!response.ok) {
+                throw new Error("Failed to load notifications");
+            }
+
+            const data = await response.json();
+            const notifications = Array.isArray(data) ? data : (data.data || []);
+
+            notificationArea.innerHTML = "";
+
+            if (notifications.length === 0) {
+                notificationArea.innerHTML = "<div class='empty'>No notifications found for Order #" + orderId + ".</div>";
+                document.getElementById("notificationCount").textContent = "";
+                return;
+            }
+
+            notifications.reverse();
+
+            document.getElementById("notificationCount").textContent =
+                notifications.length + " Notification" + (notifications.length === 1 ? "" : "s");
+
+            notifications.forEach(notification => {
+                const notificationDiv = document.createElement("div");
+                notificationDiv.className = "notification";
+                notificationDiv.innerHTML = `
+                    <h3>Order #${notification.orderId}</h3>
+                    <div class="status">
+                        Status: ${notification.status || 'Updated'}
+                    </div>
+                    <div class="message">
+                        ${notification.message}
+                    </div>
+                `;
+                notificationArea.appendChild(notificationDiv);
+            });
+
+        } catch (error) {
+            notificationArea.innerHTML = "<div class='empty'>Unable to load notifications.</div>";
+            console.error(error);
+        }
+    }
+</script>
+
+</body>
+</html>

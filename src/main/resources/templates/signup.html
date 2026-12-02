@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Create account')}"></head>
+<body class="auth-body">
+
+<main class="auth-main">
+  <div class="auth-card auth-card-wide">
+    <img class="auth-logo" th:src="@{/images/smartbite-logo.jpg}" alt="Smart-Bite — Web Based Food Ordering System">
+
+    <h1>Create your account</h1>
+    <p class="auth-sub">Sign up to order food and track your orders.</p>
+
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <form th:action="@{/signup}" th:object="${signupRequest}" method="post" data-signup-form novalidate>
+
+      <label for="name">Name</label>
+      <input type="text" id="name" th:field="*{name}" maxlength="100" autocomplete="name" required autofocus>
+      <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" th:field="*{email}" maxlength="150" autocomplete="email" required>
+      <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+
+      <div class="form-row">
+        <div>
+          <label for="password">Password</label>
+          <input type="password" id="password" th:field="*{password}" minlength="8" maxlength="72"
+                 autocomplete="new-password" required>
+          <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        </div>
+        <div>
+          <label for="confirmPassword">Confirm password</label>
+          <input type="password" id="confirmPassword" th:field="*{confirmPassword}" maxlength="72"
+                 autocomplete="new-password" required>
+          <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+        </div>
+      </div>
+      <p class="form-hint">At least 8 characters.</p>
+
+      <label for="phoneNumber">Phone number</label>
+      <input type="tel" id="phoneNumber" th:field="*{phoneNumber}" maxlength="20" autocomplete="tel"
+             placeholder="0771234567" required>
+      <div class="field-error" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></div>
+
+      <label for="address">Delivery address</label>
+      <textarea id="address" th:field="*{address}" rows="2" maxlength="255" autocomplete="street-address"
+                placeholder="House number, street, city" required></textarea>
+      <div class="field-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+      <p class="form-hint">You can add a map location later in My Profile.</p>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a th:href="@{/login}">Log in</a></p>
+  </div>
+</main>
+
+</body>
+</html>

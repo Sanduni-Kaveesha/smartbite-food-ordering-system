@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Bite - Role Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Sticky Navbar -->
+<nav class="navbar navbar-expand navbar-dark bg-dark shadow-sm sticky-top" style="z-index: 1050;">
+    <div class="container-fluid px-4">
+        <div class="d-flex align-items-center">
+            <span id="sidebarToggle" class="text-white me-3" style="cursor: pointer; font-size: 1.8rem; line-height: 1; user-select: none;" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar">☰</span>
+            <a class="navbar-brand d-flex align-items-center" href="/index.html">
+                <img src="/images/logo_2.png" alt="Smart Bite Logo" width="35" height="35" class="d-inline-block align-text-top me-2">
+                <span class="mb-0 h5 fw-bold text-white">Smart Bite Admin</span>
+            </a>
+        </div>
+        <div class="navbar-nav ms-auto align-items-center">
+            <a href="/logout" class="btn btn-sm btn-outline-danger fw-bold px-3">Sign Out</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Slide-in Sidebar -->
+<div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="adminSidebar" style="width: 260px; border-right: 1px solid #444;">
+    <div class="offcanvas-body" style="padding-top: 80px;">
+        <div class="nav flex-column nav-pills gap-2">
+            <a class="nav-link text-white" href="/index.html"><span class="me-2">&bull;</span>Dashboard</a>
+            <a class="nav-link text-white" href="/users.html"><span class="me-2">&bull;</span>Manage Users</a>
+            <a class="nav-link text-white active bg-primary" href="/roles.html"><span class="me-2">&bull;</span>Manage Roles</a>
+            <a class="nav-link text-white" href="/settings.html"><span class="me-2">&bull;</span>System Settings</a>
+            <a class="nav-link text-white" href="/reports.html"><span class="me-2">&bull;</span>Generate Reports</a>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4">
+    <h2 class="h4 mb-4 text-secondary">Role & Permission Access Control</h2>
+
+    <!-- Create Role Form -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form id="create-role-form" class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" id="role-name" placeholder="Role Name (e.g., MANAGER)" required>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" class="form-control" id="role-desc" placeholder="Role Description" required>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary fw-bold">Create Role</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Roles Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Role</th>
+                    <th>Active Permissions</th>
+                    <th class="pe-4 text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="role-table-body">
+                <tr><td colspan="3" class="text-center p-4 text-muted">Loading roles...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Role Modal -->
+<div class="modal fade" id="editRoleModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold">Update Role</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-role-id">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Role Name</label>
+                    <input type="text" class="form-control" id="edit-role-name">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Description</label>
+                    <input type="text" class="form-control" id="edit-role-desc">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="saveRoleEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Manage Permissions Modal -->
+<div class="modal fade" id="permissionsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-bold">Assign Permissions: <span id="perm-role-name"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <input type="hidden" id="perm-role-id">
+                <ul class="list-group list-group-flush" id="permissions-list">
+                    <!-- Loaded dynamically -->
+                </ul>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-success" onclick="savePermissions()">Sync Permissions</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let allSystemPermissions = [];
+    let allSystemRoles = []; // NEW: Store roles globally to prevent HTML string errors
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initSidebarToggle();
+        fetchAllPermissions();
+        loadRoles();
+    });
+
+    function initSidebarToggle() {
+        const sidebar = document.getElementById('adminSidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        sidebar.addEventListener('show.bs.offcanvas', () => toggleBtn.innerHTML = '✕');
+        sidebar.addEventListener('hide.bs.offcanvas', () => toggleBtn.innerHTML = '☰');
+    }
+
+    function fetchAllPermissions() {
+        // FIXED: Corrected API URL to match the Java backend
+        fetch('/api/admin/permissions')
+            .then(res => res.json())
+            .then(data => allSystemPermissions = Array.isArray(data) ? data : (data.data || []))
+            .catch(err => console.error('Error fetching permissions', err));
+    }
+
+    function loadRoles() {
+        fetch('/api/admin/roles')
+            .then(response => response.json())
+            .then(raw => {
+                const roles = Array.isArray(raw) ? raw : (raw.data || []);
+                allSystemRoles = roles; // Save roles to memory
+                const tableBody = document.getElementById('role-table-body');
+                tableBody.innerHTML = '';
+
+                roles.forEach(role => {
+                    let permissionsHtml = '<span class="text-muted fst-italic">None</span>';
+                    if (role.permissions && role.permissions.length > 0) {
+                        permissionsHtml = role.permissions.map(p => `<span class="badge bg-secondary me-1 mb-1 fw-normal">${p.name}</span>`).join('');
+                    }
+
+                    tableBody.innerHTML += `
+                            <tr>
+                                <td class="ps-4 fw-bold text-primary">${role.name}</td>
+                                <td>${permissionsHtml}</td>
+                                <td class="pe-4 text-end">
+                                    <button class="btn btn-sm btn-outline-dark me-1" onclick="openPermissionsModal(${role.id})">Permissions</button>
+                                    <button class="btn btn-sm btn-outline-primary me-1" onclick="openEditModal(${role.id}, '${role.name}', '${role.description}')">Edit</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteRole(${role.id})">Delete</button>
+                                </td>
+                            </tr>
+                        `;
+                });
+            });
+    }
+
+    // CREATE Role
+    document.getElementById('create-role-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        fetch('/api/admin/roles', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: document.getElementById('role-name').value, description: document.getElementById('role-desc').value })
+        }).then(res => { if(res.ok) { document.getElementById('create-role-form').reset(); loadRoles(); } });
+    });
+
+    // UPDATE Role UI & Logic
+    function openEditModal(id, name, desc) {
+        document.getElementById('edit-role-id').value = id;
+        document.getElementById('edit-role-name').value = name;
+        document.getElementById('edit-role-desc').value = desc;
+        new bootstrap.Modal(document.getElementById('editRoleModal')).show();
+    }
+
+    function saveRoleEdit() {
+        const id = document.getElementById('edit-role-id').value;
+        fetch(`/api/admin/roles/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: document.getElementById('edit-role-name').value, description: document.getElementById('edit-role-desc').value })
+        }).then(() => { bootstrap.Modal.getInstance(document.getElementById('editRoleModal')).hide(); loadRoles(); });
+    }
+
+    // DELETE Role
+    function deleteRole(id) {
+        if(confirm("Are you sure you want to permanently delete this role?")) {
+            fetch(`/api/admin/roles/${id}`, { method: 'DELETE' }).then(() => loadRoles());
+        }
+    }
+
+    // MANAGE PERMISSIONS UI & Logic
+    function openPermissionsModal(roleId) {
+        // FIXED: Retrieve the clean data directly from memory instead of the HTML element
+        const role = allSystemRoles.find(r => r.id === roleId);
+
+        document.getElementById('perm-role-id').value = role.id;
+        document.getElementById('perm-role-name').innerText = role.name;
+
+        const activePermIds = (role.permissions || []).map(p => p.id);
+        const list = document.getElementById('permissions-list');
+        list.innerHTML = '';
+
+        allSystemPermissions.forEach(perm => {
+            const isChecked = activePermIds.includes(perm.id) ? 'checked' : '';
+            list.innerHTML += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <div><div class="fw-bold">${perm.name}</div><small class="text-muted">${perm.description}</small></div>
+                        <div class="form-check form-switch fs-4 mb-0">
+                            <input class="form-check-input perm-checkbox shadow-none" type="checkbox" role="switch" value="${perm.id}" ${isChecked} style="cursor:pointer;">
+                        </div>
+                    </li>
+                `;
+        });
+        new bootstrap.Modal(document.getElementById('permissionsModal')).show();
+    }
+
+    function savePermissions() {
+        const roleId = document.getElementById('perm-role-id').value;
+        const selectedIds = Array.from(document.querySelectorAll('.perm-checkbox:checked')).map(cb => parseInt(cb.value));
+
+        fetch(`/api/admin/roles/${roleId}/permissions`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(selectedIds)
+        }).then(() => { bootstrap.Modal.getInstance(document.getElementById('permissionsModal')).hide(); loadRoles(); });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Bite - Admin Dashboard</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Navbar with dark theme and logo_2.png -->
+<!-- Sticky Navbar -->
+<nav class="navbar navbar-expand navbar-dark bg-dark shadow-sm sticky-top" style="z-index: 1050;">
+    <div class="container-fluid px-4">
+        <div class="d-flex align-items-center">
+            <!-- Hamburger Menu Button -->
+            <span id="sidebarToggle" class="text-white me-3" style="cursor: pointer; font-size: 1.8rem; line-height: 1; user-select: none;" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar">
+                    ☰
+                </span>
+
+            <a class="navbar-brand d-flex align-items-center" href="/index.html">
+                <img src="/images/logo_2.png" alt="Smart Bite Logo" width="35" height="35" class="d-inline-block align-text-top me-2">
+                <span class="mb-0 h5 fw-bold text-white">Smart Bite Admin</span>
+            </a>
+        </div>
+
+        <!-- Sign Out remains on the top right for quick access -->
+        <div class="navbar-nav ms-auto align-items-center">
+            <a href="/logout" class="btn btn-sm btn-outline-danger fw-bold px-3">Sign Out</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Slide-in Sidebar (Offcanvas) -->
+<div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="adminSidebar" style="width: 260px; border-right: 1px solid #444;">
+    <!-- Padding top ensures the links start below the navbar -->
+    <div class="offcanvas-body" style="padding-top: 80px;">
+        <div class="nav flex-column nav-pills gap-2">
+            <!-- Added a bullet and a margin-end (me-2) for spacing -->
+            <a class="nav-link text-white" href="/index.html"><span class="me-2">&bull;</span>Dashboard</a>
+            <a class="nav-link text-white" href="/users.html"><span class="me-2">&bull;</span>Manage Users</a>
+            <a class="nav-link text-white" href="/roles.html"><span class="me-2">&bull;</span>Manage Roles</a>
+            <a class="nav-link text-white" href="/settings.html"><span class="me-2">&bull;</span>System Settings</a>
+            <a class="nav-link text-white" href="/reports.html"><span class="me-2">&bull;</span>Generate Reports</a>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h4 mb-0 text-secondary">Dashboard Overview</h2>
+        <!-- NEW: Live Clock Container -->
+        <div class="bg-white px-3 py-2 rounded shadow-sm border border-light text-secondary fw-semibold font-monospace" id="live-clock">
+            Loading time...
+        </div>
+    </div>
+
+    <!-- Metric Cards Grid -->
+    <div class="row g-4 mb-4">
+        <!-- Total Users Card -->
+        <div class="col-md-4">
+            <!-- To change the color, change "border-primary" below -->
+            <div class="card shadow-sm border-0 h-100 border-start border-primary border-4">
+                <div class="card-body py-4">
+                    <h6 class="text-muted fw-bold text-uppercase mb-1">Total Users</h6>
+                    <h2 class="display-6 fw-bold mb-0 text-dark" id="stat-users">--</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Customers Card -->
+        <div class="col-md-4">
+            <!-- To change the color, change "border-info" below -->
+            <div class="card shadow-sm border-0 h-100 border-start border-success border-4">
+                <div class="card-body py-4">
+                    <h6 class="text-muted fw-bold text-uppercase mb-1">Active Customers</h6>
+                    <h2 class="display-6 fw-bold mb-0" id="dash-active-customers">--</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status Card -->
+        <div class="col-md-4">
+            <!-- To change the color, change "border-warning" below -->
+            <div class="card shadow-sm border-0 h-100 border-start border-warning border-4">
+                <div class="card-body py-4">
+                    <h6 class="text-muted fw-bold text-uppercase mb-1">System Status</h6>
+                    <h2 class="display-6 fw-bold mb-0" id="stat-status">--</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Performance & Diagnostics Section -->
+<h2 class="h5 mt-5 mb-4 text-secondary">System Performance & Diagnostics</h2>
+<div class="row g-4 mb-5">
+
+    <!-- Live Server Metrics Panel -->
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold">Live Server Metrics</h6>
+            </div>
+            <div class="card-body">
+                <!-- RAM Progress Bar -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="fw-semibold text-secondary">JVM Memory Usage</span>
+                        <span id="mem-text" class="fw-bold font-monospace">-- / -- MB</span>
+                    </div>
+                    <div class="progress" style="height: 12px;">
+                        <div id="mem-bar" class="progress-bar bg-primary progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <!-- Server Uptime -->
+                <div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-semibold text-secondary">Server Uptime</span>
+                        <span id="uptime-text" class="fw-bold text-success font-monospace">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compact System Errors Card -->
+    <div class="col-md-6">
+        <!-- data-bs-toggle and data-bs-target make this card click to open the pop-up -->
+        <div class="card shadow-sm border-0 h-100 border-start border-danger border-4" style="cursor: pointer; transition: 0.2s;" data-bs-toggle="modal" data-bs-target="#errorModal" onmouseover="this.classList.add('shadow')" onmouseout="this.classList.remove('shadow')">
+            <div class="card-body py-4 d-flex justify-content-between align-items-center h-100">
+                <div>
+                    <h6 class="text-muted fw-bold text-uppercase mb-1">System Errors</h6>
+                    <h2 class="display-6 fw-bold mb-0 text-danger" id="error-count">--</h2>
+                </div>
+                <div class="fs-1">⚠️</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<!-- Error Details Modal (Pop-up) -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold" id="errorModalLabel">System Error Logs</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" style="max-height: 400px; overflow-y: auto;">
+                <ul class="list-group list-group-flush" id="error-log-list">
+                    <li class="list-group-item text-center text-muted py-4">Loading logs...</li>
+                </ul>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-outline-secondary" onclick="loadPerformanceData()">Refresh Logs</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        initSidebarToggle();
+        loadDashboardStats();
+        loadPerformanceData(); // Trigger the new performance data fetch
+        loadDashboardUserMetrics(); // Add this line
+        startLiveClock(); // live clock
+    });
+
+    function initSidebarToggle() {
+        const sidebar = document.getElementById('adminSidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        sidebar.addEventListener('show.bs.offcanvas', () => toggleBtn.innerHTML = '✕');
+        sidebar.addEventListener('hide.bs.offcanvas', () => toggleBtn.innerHTML = '☰');
+    }
+
+    function startLiveClock() {
+        const clockElement = document.getElementById('live-clock');
+
+        function updateTime() {
+            const now = new Date();
+            // Formats to: "Wed, Sep 23, 2026 | 02:21:30 PM"
+            const dateOptions = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+
+            const dateString = now.toLocaleDateString('en-US', dateOptions);
+            const timeString = now.toLocaleTimeString('en-US', timeOptions);
+
+            clockElement.innerHTML = `${dateString} &nbsp;|&nbsp; <span class="text-dark">${timeString}</span>`;
+        }
+
+        updateTime(); // Call immediately so there is no 1-second delay on load
+        setInterval(updateTime, 1000); // Update every second
+    }
+
+    function loadDashboardUserMetrics() {
+        fetch('/api/admin/users')
+            .then(response => {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            })
+            .then(res => {
+                const users = Array.isArray(res) ? res : (res.data || []);
+                document.getElementById('stat-users').innerText = users.length;
+
+                const activeCustomersCount = users.filter(user => {
+                    const roleNames = (user.roles || []).map(r => typeof r === 'string' ? r : (r.name || ''));
+                    const isCustomer = roleNames.includes('CUSTOMER') || roleNames.includes('ROLE_CUSTOMER');
+                    const isActive = user.isActive === true || user.active === true;
+                    return isCustomer && isActive;
+                }).length;
+
+                document.getElementById('dash-active-customers').innerText = activeCustomersCount;
+            })
+            .catch(error => {
+                console.error('Error loading user metrics:', error);
+                document.getElementById('stat-users').innerText = '0';
+                document.getElementById('dash-active-customers').innerText = '0';
+            });
+    }
+
+    function loadDashboardStats() {
+        fetch('/api/admin/dashboard/stats')
+            .then(response => {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            })
+            .then(res => {
+                const stats = res.data || res;
+                const statusElement = document.getElementById('stat-status');
+                if (stats && (stats.maintenanceMode === 'true' || stats.maintenanceMode === true)) {
+                    statusElement.innerText = 'Maintenance';
+                    statusElement.classList.add('text-danger');
+                    statusElement.classList.remove('text-success', 'text-dark');
+                } else {
+                    statusElement.innerText = 'Online';
+                    statusElement.classList.add('text-success');
+                    statusElement.classList.remove('text-danger', 'text-dark');
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching stats:', error);
+                const statusElement = document.getElementById('stat-status');
+                statusElement.innerText = 'Online';
+                statusElement.classList.add('text-success');
+            });
+    }
+
+    // --- NEW: Fetch and render system performance data ---
+    function loadPerformanceData() {
+        // 1. Load RAM & Uptime Metrics
+        fetch('/api/admin/performance/metrics')
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
+            .then(res => {
+                const data = res.data || res;
+                const used = data.usedMemoryMB != null ? data.usedMemoryMB : 0;
+                const total = data.totalMemoryMB != null ? data.totalMemoryMB : 0;
+                const percent = data.memoryUsagePercent != null ? data.memoryUsagePercent : 0;
+
+                document.getElementById('mem-text').innerText = `${used} / ${total} MB`;
+
+                const memBar = document.getElementById('mem-bar');
+                memBar.style.width = `${percent}%`;
+
+                // Turn the progress bar red if memory usage exceeds 85%
+                if(percent > 85) {
+                    memBar.classList.replace('bg-primary', 'bg-danger');
+                } else {
+                    memBar.classList.replace('bg-danger', 'bg-primary');
+                }
+
+                // Calculate hours and minutes for uptime
+                const uptimeSeconds = data.uptimeSeconds != null ? data.uptimeSeconds : 0;
+                const hours = Math.floor(uptimeSeconds / 3600);
+                const minutes = Math.floor((uptimeSeconds % 3600) / 60);
+                document.getElementById('uptime-text').innerText = `${hours}h ${minutes}m`;
+            })
+            .catch(error => {
+                console.error('Error fetching metrics:', error);
+                document.getElementById('mem-text').innerText = '0 / 0 MB';
+                document.getElementById('uptime-text').innerText = '0h 0m';
+            });
+
+        // 2. Load Error Logs
+        const list = document.getElementById('error-log-list');
+        list.innerHTML = '<li class="list-group-item text-center text-primary py-4 fw-bold"><div class="spinner-border spinner-border-sm me-2"></div>Refreshing live logs...</li>';
+
+        fetch('/api/admin/performance/errors')
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
+            .then(res => {
+                const errors = Array.isArray(res) ? res : (res.data || []);
+                document.getElementById('error-count').innerText = errors.length;
+                list.innerHTML = '';
+
+                if(errors.length === 0) {
+                    list.innerHTML = '<li class="list-group-item text-center text-success py-4 fw-bold">System stable. No recent errors detected.</li>';
+                    return;
+                }
+
+                errors.forEach(err => {
+                    let badgeClass = err.level === 'CRITICAL' ? 'bg-danger' :
+                        (err.level === 'ERROR' ? 'bg-warning text-dark' : 'bg-secondary');
+
+                    let formattedTime = err.timestamp ? new Date(err.timestamp).toLocaleString() : 'N/A';
+
+                    list.innerHTML += `
+                            <li class="list-group-item d-flex justify-content-between align-items-start py-3">
+                                <div class="ms-2 me-auto">
+                                    <div class="fw-bold text-dark">${err.message || 'Error occurred'}</div>
+                                    <small class="text-muted">${formattedTime}</small>
+                                </div>
+                                <span class="badge ${badgeClass} rounded-pill mt-1">${err.level || 'INFO'}</span>
+                            </li>
+                        `;
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching logs:', error);
+                document.getElementById('error-count').innerText = '0';
+                list.innerHTML = '<li class="list-group-item text-center text-muted py-4">No recent errors detected.</li>';
+            });
+    }
+</script>
+</body>
+</html>

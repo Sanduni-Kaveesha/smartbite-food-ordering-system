@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Bite - User Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Sticky Navbar -->
+<nav class="navbar navbar-expand navbar-dark bg-dark shadow-sm sticky-top" style="z-index: 1050;">
+    <div class="container-fluid px-4">
+        <div class="d-flex align-items-center">
+            <span id="sidebarToggle" class="text-white me-3" style="cursor: pointer; font-size: 1.8rem; line-height: 1; user-select: none;" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar">☰</span>
+            <a class="navbar-brand d-flex align-items-center" href="/index.html">
+                <img src="/images/logo_2.png" alt="Smart Bite Logo" width="35" height="35" class="d-inline-block align-text-top me-2">
+                <span class="mb-0 h5 fw-bold text-white">Smart Bite Admin</span>
+            </a>
+        </div>
+        <div class="navbar-nav ms-auto align-items-center">
+            <a href="/logout" class="btn btn-sm btn-outline-danger fw-bold px-3">Sign Out</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Slide-in Sidebar -->
+<div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="adminSidebar" style="width: 260px; border-right: 1px solid #444;">
+    <div class="offcanvas-body" style="padding-top: 80px;">
+        <div class="nav flex-column nav-pills gap-2">
+            <a class="nav-link text-white" href="/index.html"><span class="me-2">&bull;</span>Dashboard</a>
+            <a class="nav-link text-white active bg-primary" href="/users.html"><span class="me-2">&bull;</span>Manage Users</a>
+            <a class="nav-link text-white" href="/roles.html"><span class="me-2">&bull;</span>Manage Roles</a>
+            <a class="nav-link text-white" href="/settings.html"><span class="me-2">&bull;</span>System Settings</a>
+            <a class="nav-link text-white" href="/reports.html"><span class="me-2">&bull;</span>Generate Reports</a>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4">
+    <!-- Header row with Search and Filter Dropdown -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h4 mb-0 text-secondary">User Account Management</h2>
+        <div class="d-flex gap-2">
+            <!-- Real-time search input -->
+            <input type="text" id="search-user" class="form-control border-secondary shadow-sm" placeholder="Search by username..." oninput="applyFilters()" style="width: 250px;">
+            <!-- Role Filter -->
+            <select id="role-filter" class="form-select border-secondary shadow-sm fw-semibold" onchange="applyFilters()" style="width: 200px;">
+                <option value="ALL">Show All Roles</option>
+                <!-- Roles will be loaded here dynamically -->
+            </select>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th class="ps-4">ID</th>
+                    <th>Username</th>
+                    <th>Assigned Roles</th>
+                    <th>Status</th>
+                    <th class="pe-4 text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="user-table-body">
+                <tr><td colspan="5" class="text-center p-4 text-muted">Loading users...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 1. Manage Roles Modal -->
+<div class="modal fade" id="userRolesModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-bold">Assign Roles: <span id="ur-username"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <input type="hidden" id="ur-user-id">
+                <ul class="list-group list-group-flush" id="user-roles-list"></ul>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-success" onclick="saveUserRoles()">Update Access</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold">Edit User Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-user-id">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Username</label>
+                    <input type="text" class="form-control" id="edit-user-username">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="saveUserEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Reset Password Modal -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title fw-bold">Reset Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="reset-user-id">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">New Password for <span id="reset-username-display" class="text-primary"></span></label>
+                    <input type="password" class="form-control" id="new-password" placeholder="Enter new password">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-warning fw-bold" onclick="submitPasswordReset()">Force Reset</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let allSystemRoles = [];
+    let allSystemUsers = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initSidebarToggle();
+        fetch('/api/admin/roles')
+            .then(res => res.json())
+            .then(data => {
+                allSystemRoles = Array.isArray(data) ? data : (data.data || []);
+                populateRoleFilterDropdown(); // Fills the dropdown with your system's exact roles
+            })
+            .catch(err => console.error('Error fetching roles:', err));
+        loadUsers();
+    });
+
+    function initSidebarToggle() {
+        const sidebar = document.getElementById('adminSidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        sidebar.addEventListener('show.bs.offcanvas', () => toggleBtn.innerHTML = '✕');
+        sidebar.addEventListener('hide.bs.offcanvas', () => toggleBtn.innerHTML = '☰');
+    }
+
+    // --- FILTER LOGIC ---
+    function populateRoleFilterDropdown() {
+        const filter = document.getElementById('role-filter');
+        allSystemRoles.forEach(role => {
+            filter.innerHTML += `<option value="${role.name}">${role.name}</option>`;
+        });
+    }
+
+    // Unified filter for both Role and Search Text
+    function applyFilters() {
+        const selectedRole = document.getElementById('role-filter').value;
+        const searchQuery = document.getElementById('search-user').value.toLowerCase();
+
+        let filteredUsers = allSystemUsers;
+
+        // 1. Filter by Role
+        if (selectedRole !== 'ALL') {
+            filteredUsers = filteredUsers.filter(user => {
+                const roleNames = (user.roles || []).map(r => typeof r === 'string' ? r : r.name);
+                return roleNames.includes(selectedRole);
+            });
+        }
+
+        // 2. Filter by Username Search
+        if (searchQuery.trim() !== '') {
+            filteredUsers = filteredUsers.filter(user =>
+                user.username.toLowerCase().includes(searchQuery)
+            );
+        }
+
+        renderUserTable(filteredUsers);
+    }
+
+    // --- CORE VIEW: Load & Render User Table ---
+    function loadUsers() {
+        fetch('/api/admin/users')
+            .then(response => {
+                if (!response.ok) throw new Error('Failed to fetch users');
+                return response.json();
+            })
+            .then(res => {
+                allSystemUsers = Array.isArray(res) ? res : (res.data || []);
+                applyFilters(); // Triggers the unified render function automatically
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('user-table-body').innerHTML = `<tr><td colspan="5" class="text-center p-4 text-danger">Error loading users.</td></tr>`;
+            });
+    }
+
+    function renderUserTable(usersToRender) {
+        const tableBody = document.getElementById('user-table-body');
+        tableBody.innerHTML = '';
+
+        if (usersToRender.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="5" class="text-center p-4 text-muted">No users found with the selected role.</td></tr>`;
+            return;
+        }
+
+        usersToRender.forEach(user => {
+            const rolesArray = user.roles || [];
+            const roleNames = rolesArray.map(r => typeof r === 'string' ? r : r.name);
+
+            let roleBadge = '<span class="text-muted fst-italic">None</span>';
+            if (roleNames.length > 0) {
+                roleBadge = roleNames.map(name => `<span class="badge bg-secondary me-1">${name}</span>`).join('');
+            }
+
+            const statusText = user.isActive ? 'Active' : 'Inactive';
+            const statusBadge = user.isActive ? 'text-success fw-bold' : 'text-danger fw-bold';
+
+            const rowHTML = `
+                    <tr>
+                        <td class="ps-4">${user.id}</td>
+                        <td class="fw-bold text-dark">${user.username}</td>
+                        <td>${roleBadge}</td>
+                        <td class="${statusBadge}">${statusText}</td>
+                        <td class="pe-4 text-end">
+                            <button class="btn btn-sm btn-outline-secondary me-1" onclick="openUserRoleModal(${user.id})">Roles</button>
+                            <button class="btn btn-sm btn-outline-primary me-1" onclick="openEditUserModal(${user.id}, '${user.username}')">Edit</button>
+                            <button class="btn btn-sm btn-outline-warning me-1" onclick="openResetPasswordModal(${user.id}, '${user.username}')">Reset Pass</button>
+                            <button class="btn btn-sm ${user.isActive ? 'btn-outline-danger' : 'btn-outline-success'}" onclick="toggleStatus(${user.id})">${user.isActive ? 'Deactivate' : 'Activate'}</button>
+                        </td>
+                    </tr>
+                `;
+            tableBody.innerHTML += rowHTML;
+        });
+    }
+
+    // --- ACTION 1: Toggle Status ---
+    function toggleStatus(id) {
+        fetch(`/api/admin/users/${id}/toggle-status`, { method: 'PATCH' })
+            .then(res => {
+                if(res.ok) loadUsers();
+                else alert('Failed to toggle status.');
+            });
+    }
+
+    // --- ACTION 2: Manage Roles ---
+    function openUserRoleModal(userId) {
+        const user = allSystemUsers.find(u => u.id === userId);
+
+        document.getElementById('ur-user-id').value = user.id;
+        document.getElementById('ur-username').innerText = user.username;
+
+        const activeRoleNames = (user.roles || []).map(r => typeof r === 'string' ? r : r.name);
+        const list = document.getElementById('user-roles-list');
+        list.innerHTML = '';
+
+        allSystemRoles.forEach(role => {
+            const isChecked = activeRoleNames.includes(role.name) ? 'checked' : '';
+            list.innerHTML += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <div class="fw-bold">${role.name}</div>
+                        <div class="form-check form-switch fs-4 mb-0">
+                            <input class="form-check-input user-role-checkbox shadow-none" type="checkbox" role="switch" value="${role.id}" ${isChecked} style="cursor:pointer;">
+                        </div>
+                    </li>
+                `;
+        });
+        new bootstrap.Modal(document.getElementById('userRolesModal')).show();
+    }
+
+    function saveUserRoles() {
+        const userId = document.getElementById('ur-user-id').value;
+        const selectedRoleIds = Array.from(document.querySelectorAll('.user-role-checkbox:checked')).map(cb => parseInt(cb.value));
+
+        fetch(`/api/admin/users/${userId}/roles`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(selectedRoleIds)
+        }).then(() => { bootstrap.Modal.getInstance(document.getElementById('userRolesModal')).hide(); loadUsers(); });
+    }
+
+    // --- ACTION 3: Edit User Details ---
+    function openEditUserModal(id, username) {
+        document.getElementById('edit-user-id').value = id;
+        document.getElementById('edit-user-username').value = username;
+        new bootstrap.Modal(document.getElementById('editUserModal')).show();
+    }
+
+    function saveUserEdit() {
+        const id = document.getElementById('edit-user-id').value;
+        const username = document.getElementById('edit-user-username').value;
+
+        fetch(`/api/admin/users/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: username })
+        }).then(() => { bootstrap.Modal.getInstance(document.getElementById('editUserModal')).hide(); loadUsers(); });
+    }
+
+    // --- ACTION 4: Reset Password ---
+    function openResetPasswordModal(id, username) {
+        document.getElementById('reset-user-id').value = id;
+        document.getElementById('reset-username-display').innerText = username;
+        document.getElementById('new-password').value = '';
+        new bootstrap.Modal(document.getElementById('resetPasswordModal')).show();
+    }
+
+    function submitPasswordReset() {
+        const id = document.getElementById('reset-user-id').value;
+        const newPassword = document.getElementById('new-password').value;
+
+        if(!newPassword) {
+            alert("Password cannot be empty.");
+            return;
+        }
+
+        // NEW: Enforce password length rule
+        if(newPassword.length < 7 ) {
+            alert("Password must be 8 characters or more.");
+            return;
+        }
+
+        fetch(`/api/admin/users/${id}/reset-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ newPassword: newPassword })
+        }).then(res => {
+            if(res.ok) {
+                alert("Password successfully reset!");
+                bootstrap.Modal.getInstance(document.getElementById('resetPasswordModal')).hide();
+            } else {
+                alert("Failed to reset password.");
+            }
+        });
+    }
+</script>
+</body>
+</html>

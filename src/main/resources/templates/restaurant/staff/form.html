@@ -1,0 +1,114 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${formTitle} + ' | SmartBite Manager'">Assign Shift</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/smartbite.css(v=5.0)}" rel="stylesheet">
+</head>
+<body>
+<div class="sb-wrapper">
+    <aside class="sb-sidebar" id="sidebar">
+        <div class="sb-logo">
+            <div class="sb-logo-icon"><img th:src="@{/images/logo-icon.png}" src="/images/logo-icon.png" alt="SmartBite" class="sb-logo-img"></div>
+            <div class="sb-logo-text"><span class="sb-brand">SmartBite</span><span class="sb-tagline">Manager Portal</span></div>
+        </div>
+        <nav class="sb-nav">
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MAIN</span>
+                <a th:href="@{/dashboard}" class="sb-nav-link"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MANAGEMENT</span>
+                <a th:href="@{/staff}" class="sb-nav-link active"><i class="bi bi-people-fill"></i><span>Staff &amp; Shifts</span></a>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="sb-main">
+        <header class="sb-header">
+            <div class="sb-header-left"><button class="sb-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button></div>
+        </header>
+
+        <main class="sb-content">
+            <div class="sb-page-header">
+                <div>
+                    <a th:href="@{/staff}" class="text-decoration-none text-muted mb-2 d-inline-block"><i class="bi bi-arrow-left me-1"></i>Back to Staff</a>
+                    <h2 class="sb-page-title" th:text="${formTitle}">Assign Shift</h2>
+                </div>
+            </div>
+
+            <div class="sb-card" style="max-width: 800px;">
+                <div class="sb-card-body">
+                    <form th:action="${shiftDto.id == null ? '/staff/new' : '/staff/' + shiftDto.id + '/edit'}" th:object="${shiftDto}" method="post" id="shiftForm">
+                        <input type="hidden" th:field="*{id}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Staff Member <span class="text-danger">*</span></label>
+                                <select th:field="*{staffId}" class="form-select" required th:classappend="${#fields.hasErrors('staffId')} ? 'is-invalid' : ''">
+                                    <option value="">Select Staff</option>
+                                    <option th:each="staff : ${allStaff}" th:value="${staff.id}" th:text="${staff.fullName + ' (' + staff.role.name().replace('_', ' ') + ')'}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('staffId')}" th:errors="*{staffId}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date <span class="text-danger">*</span></label>
+                                <input type="date" th:field="*{date}" class="form-control" required th:classappend="${#fields.hasErrors('date')} ? 'is-invalid' : ''">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Start Time <span class="text-danger">*</span></label>
+                                <input type="time" th:field="*{startTime}" id="startTime" class="form-control" required th:classappend="${#fields.hasErrors('startTime')} ? 'is-invalid' : ''">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">End Time <span class="text-danger">*</span></label>
+                                <input type="time" th:field="*{endTime}" id="endTime" class="form-control" required th:classappend="${#fields.hasErrors('endTime')} ? 'is-invalid' : ''">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Assigned Station <span class="text-danger">*</span></label>
+                                <select th:field="*{assignedStation}" class="form-select" required>
+                                    <option value="">Select Station</option>
+                                    <option value="Cash Counter">Cash Counter</option>
+                                    <option value="Food Preparation">Food Preparation</option>
+                                    <option value="Cooking">Cooking</option>
+                                    <option value="Packing">Packing</option>
+                                    <option value="Dining Area">Dining Area</option>
+                                    <option value="Delivery">Delivery</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Status</label>
+                                <select th:field="*{status}" class="form-select">
+                                    <option th:each="stat : ${allStatuses}" th:value="${stat}" th:text="${stat.name().replace('_', ' ')}"></option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Notes</label>
+                                <textarea th:field="*{notes}" class="form-control" rows="2"></textarea>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-top d-flex gap-2 justify-content-end">
+                            <a th:href="@{/staff}" class="btn btn-light">Cancel</a>
+                            <button type="submit" class="btn btn-sb-primary" th:text="${shiftDto.id == null ? 'Assign Shift' : 'Update Shift'}">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/staff.js}"></script>
+<script>
+    document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+        document.querySelector('.sb-main').classList.toggle('expanded');
+    });
+</script>
+</body>
+</html>
+
+
+

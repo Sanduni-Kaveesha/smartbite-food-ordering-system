@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+<div class="container mt-5" style="max-width: 600px;">
+    <h2 th:text="${item.id == null} ? 'Add New Item' : 'Edit Item'"></h2>
+    <form th:action="@{/inventory/save}" th:object="${item}" method="post" class="bg-white p-4 rounded shadow-sm">
+        <input type="hidden" th:field="*{id}"/>
+
+        <div class="mb-3">
+            <label class="form-label">Item Name</label>
+            <input type="text" th:field="*{itemName}" class="form-control" required/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Category</label>
+            <input type="text" th:field="*{category}" class="form-control" placeholder="e.g. Vegetables, Beverages"/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Quantity</label>
+            <input type="number" th:field="*{quantity}" class="form-control" required/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Unit</label>
+            <input type="text" th:field="*{unit}" class="form-control" placeholder="kg, litre, pcs"/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Price (per unit)</label>
+            <input type="number" step="0.01" th:field="*{price}" class="form-control"/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Reorder Level</label>
+            <input type="number" th:field="*{reorderLevel}" class="form-control"
+                   placeholder="Alert triggers when quantity drops to this level"/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Supplier</label>
+            <input type="text" th:field="*{supplier}" class="form-control"/>
+        </div>
+
+        <button type="submit" class="btn btn-success">Save</button>
+        <a th:href="@{/inventory}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+</body>
+</html>

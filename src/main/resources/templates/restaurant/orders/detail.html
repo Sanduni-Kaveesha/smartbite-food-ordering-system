@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Detail | SmartBite Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/smartbite.css(v=5.0)}" rel="stylesheet">
+</head>
+<body>
+<div class="sb-wrapper">
+    <!-- SIDEBAR -->
+    <aside class="sb-sidebar" id="sidebar">
+        <div class="sb-logo">
+            <div class="sb-logo-icon"><img th:src="@{/images/logo-icon.png}" src="/images/logo-icon.png" alt="SmartBite" class="sb-logo-img"></div>
+            <div class="sb-logo-text"><span class="sb-brand">SmartBite</span><span class="sb-tagline">Manager Portal</span></div>
+        </div>
+        <nav class="sb-nav">
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MAIN</span>
+                <a th:href="@{/dashboard}" class="sb-nav-link"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+                <a th:href="@{/orders}" class="sb-nav-link active"><i class="bi bi-receipt-cutoff"></i><span>Live Orders</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MANAGEMENT</span>
+                <a th:href="@{/menu/manage}" class="sb-nav-link"><i class="bi bi-journal-text"></i><span>Menu Management</span></a>
+                <a th:href="@{/staff}" class="sb-nav-link"><i class="bi bi-people-fill"></i><span>Staff &amp; Shifts</span></a>
+                <a th:href="@{/hours}" class="sb-nav-link"><i class="bi bi-clock-fill"></i><span>Operating Hours</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">INSIGHTS</span>
+                <a th:href="@{/reports}" class="sb-nav-link"><i class="bi bi-bar-chart-fill"></i><span>Sales Reports</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">ACCOUNT</span>
+                
+                
+                <a th:href="@{/logout}" class="sb-nav-link sb-nav-logout"><i class="bi bi-box-arrow-left"></i><span>Logout</span></a>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="sb-main">
+        <header class="sb-header">
+            <div class="sb-header-left">
+                <button class="sb-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+            </div>
+            <div class="sb-header-right">
+                <div class="sb-avatar">NP</div>
+            </div>
+        </header>
+
+        <div class="sb-alerts-container">
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show sb-alert"><i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span><button class="btn-close" data-bs-dismiss="alert"></button></div>
+        </div>
+
+        <main class="sb-content">
+            <div class="sb-page-header">
+                <div>
+                    <a th:href="@{/orders}" class="text-decoration-none text-muted mb-2 d-inline-block"><i class="bi bi-arrow-left me-1"></i>Back to Orders</a>
+                    <h2 class="sb-page-title" th:text="'Order ' + ${order.orderNumber}">Order #1001</h2>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Left Col -->
+                <div class="col-xl-8">
+                    <!-- Info Card -->
+                    <div class="sb-card mb-4">
+                        <div class="sb-card-header">
+                            <h6 class="mb-0">Order Information</h6>
+                        </div>
+                        <div class="sb-card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-3 text-muted">Type</div>
+                                <div class="col-md-9"><strong th:text="${order.orderType.name().replace('_', '-')}">DINE-IN</strong></div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-3 text-muted">Customer/Table</div>
+                                <div class="col-md-9"><strong th:text="${order.tableNumber != null ? order.tableNumber : order.customerName}">Table 1</strong></div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-3 text-muted">Created At</div>
+                                <div class="col-md-9" th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, HH:mm')}">14 Sep 2025, 12:30</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-3 text-muted">Payment Status</div>
+                                <div class="col-md-9">
+                                    <span class="badge" th:classappend="${order.paymentStatus.name() == 'PAID'} ? 'bg-success' : 'bg-warning text-dark'" th:text="${order.paymentStatus}">PAID</span>
+                                </div>
+                            </div>
+                            <div class="row mb-0">
+                                <div class="col-md-3 text-muted">Special Instructions</div>
+                                <div class="col-md-9 text-danger" th:text="${order.specialInstructions != null ? order.specialInstructions : 'None'}">None</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Items Card -->
+                    <div class="sb-card">
+                        <div class="sb-card-header">
+                            <h6 class="mb-0">Order Items</h6>
+                        </div>
+                        <div class="sb-card-body p-0">
+                            <table class="table sb-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Unit Price</th>
+                                        <th class="text-end">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${order.orderItems}">
+                                        <td>
+                                            <div th:text="${item.menuItem.name}" class="fw-semibold">Burger</div>
+                                            <small class="text-muted" th:text="${item.specialInstructions}"></small>
+                                        </td>
+                                        <td class="text-center" th:text="${item.quantity}">2</td>
+                                        <td class="text-end" th:text="'Rs. ' + ${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT')}">Rs. 500</td>
+                                        <td class="text-end fw-semibold" th:text="'Rs. ' + ${#numbers.formatDecimal(item.unitPrice * item.quantity, 0, 'COMMA', 0, 'POINT')}">Rs. 1000</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3" class="text-end fw-semibold pt-3">Total Amount:</td>
+                                        <td class="text-end fw-bold fs-5 pt-3" th:text="'Rs. ' + ${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')}">Rs. 1000</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Col -->
+                <div class="col-xl-4">
+                    <!-- Update Status -->
+                    <div class="sb-card mb-4">
+                        <div class="sb-card-header bg-light">
+                            <h6 class="mb-0">Update Status</h6>
+                        </div>
+                        <div class="sb-card-body">
+                            <form th:action="@{'/orders/' + ${order.id} + '/status'}" method="post">
+                                <div class="mb-3">
+                                    <select name="status" class="form-select">
+                                        <option value="NEW" th:selected="${order.orderStatus.name() == 'NEW'}">NEW</option>
+                                        <option value="CONFIRMED" th:selected="${order.orderStatus.name() == 'CONFIRMED'}">CONFIRMED</option>
+                                        <option value="PREPARING" th:selected="${order.orderStatus.name() == 'PREPARING'}">PREPARING</option>
+                                        <option value="READY" th:selected="${order.orderStatus.name() == 'READY'}">READY</option>
+                                        <option value="OUT_FOR_DELIVERY" th:selected="${order.orderStatus.name() == 'OUT_FOR_DELIVERY'}">OUT FOR DELIVERY</option>
+                                        <option value="COMPLETED" th:selected="${order.orderStatus.name() == 'COMPLETED'}">COMPLETED</option>
+                                        <option value="CANCELLED" th:selected="${order.orderStatus.name() == 'CANCELLED'}">CANCELLED</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-sb-primary w-100">Update Status</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="sb-card">
+                        <div class="sb-card-header">
+                            <h6 class="mb-0">Status Timeline</h6>
+                        </div>
+                        <div class="sb-card-body">
+                            <div class="sb-timeline">
+                                <!-- NEW -->
+                                <div class="sb-timeline-step"
+                                     th:with="done=${#lists.size(statusHistory.?[status.name() == 'NEW']) > 0}"
+                                     th:classappend="${done} ? 'step-done' : 'step-future'">
+                                    <div class="sb-timeline-icon"><i class="bi bi-check-lg"></i></div>
+                                    <div>
+                                        <div class="fw-semibold">Order Received</div>
+                                        <small class="text-muted" th:each="h : ${statusHistory}" th:if="${h.status.name() == 'NEW'}" th:text="${#temporals.format(h.changedAt, 'HH:mm')}"></small>
+                                    </div>
+                                </div>
+                                <!-- CONFIRMED -->
+                                <div class="sb-timeline-step"
+                                     th:with="done=${#lists.size(statusHistory.?[status.name() == 'CONFIRMED']) > 0}"
+                                     th:classappend="${done} ? 'step-done' : 'step-future'">
+                                    <div class="sb-timeline-icon"><i class="bi bi-check-lg"></i></div>
+                                    <div>
+                                        <div class="fw-semibold">Confirmed</div>
+                                        <small class="text-muted" th:each="h : ${statusHistory}" th:if="${h.status.name() == 'CONFIRMED'}" th:text="${#temporals.format(h.changedAt, 'HH:mm')}"></small>
+                                    </div>
+                                </div>
+                                <!-- PREPARING -->
+                                <div class="sb-timeline-step"
+                                     th:with="done=${#lists.size(statusHistory.?[status.name() == 'PREPARING']) > 0}"
+                                     th:classappend="${done} ? 'step-done' : 'step-future'">
+                                    <div class="sb-timeline-icon"><i class="bi bi-fire"></i></div>
+                                    <div>
+                                        <div class="fw-semibold">Sent to Kitchen</div>
+                                        <small class="text-muted" th:each="h : ${statusHistory}" th:if="${h.status.name() == 'PREPARING'}" th:text="${#temporals.format(h.changedAt, 'HH:mm')}"></small>
+                                    </div>
+                                </div>
+                                <!-- READY -->
+                                <div class="sb-timeline-step"
+                                     th:with="done=${#lists.size(statusHistory.?[status.name() == 'READY']) > 0}"
+                                     th:classappend="${done} ? 'step-done' : 'step-future'">
+                                    <div class="sb-timeline-icon"><i class="bi bi-bag-check"></i></div>
+                                    <div>
+                                        <div class="fw-semibold">Ready</div>
+                                        <small class="text-muted" th:each="h : ${statusHistory}" th:if="${h.status.name() == 'READY'}" th:text="${#temporals.format(h.changedAt, 'HH:mm')}"></small>
+                                    </div>
+                                </div>
+                                <!-- OUT_FOR_DELIVERY -->
+                                <div class="sb-timeline-step"
+                                     th:with="done=${#lists.size(statusHistory.?[status.name() == 'OUT_FOR_DELIVERY']) > 0}"
+                                     th:classappend="${done} ? 'step-done' : 'step-future'">
+                                    <div class="sb-timeline-icon"><i class="bi bi-bicycle"></i></div>
+                                    <div>
+                                        <div class="fw-semibold">Out for Delivery</div>
+                                        <small class="text-muted" th:each="h : ${statusHistory}" th:if="${h.status.name() == 'OUT_FOR_DELIVERY'}" th:text="${#temporals.format(h.changedAt, 'HH:mm')}"></small>
+                                    </div>
+                                </div>
+                                <!-- COMPLETED -->
+                                <div class="sb-timeline-step"
+                                     th:with="done=${#lists.size(statusHistory.?[status.name() == 'COMPLETED']) > 0}"
+                                     th:classappend="${done} ? 'step-done' : 'step-future'">
+                                    <div class="sb-timeline-icon"><i class="bi bi-check-circle"></i></div>
+                                    <div>
+                                        <div class="fw-semibold">Completed</div>
+                                        <small class="text-muted" th:each="h : ${statusHistory}" th:if="${h.status.name() == 'COMPLETED'}" th:text="${#temporals.format(h.changedAt, 'HH:mm')}"></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+        document.querySelector('.sb-main').classList.toggle('expanded');
+    });
+    setTimeout(() => { document.querySelectorAll('.sb-alert').forEach(el => { bootstrap.Alert.getOrCreateInstance(el).close(); }); }, 4000);
+</script>
+</body>
+</html>
+
+
+

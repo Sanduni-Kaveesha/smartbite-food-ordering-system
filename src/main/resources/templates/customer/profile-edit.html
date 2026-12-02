@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Edit profile')}"></head>
+<body>
+
+<header th:replace="~{fragments/nav :: topbar('profile')}"></header>
+
+<main>
+  <div class="container narrow">
+    <h1>Edit Profile</h1>
+
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <form th:action="@{/customer/profile/edit}" th:object="${profileRequest}" method="post" class="card" novalidate>
+
+      <label for="name">Name</label>
+      <input type="text" id="name" th:field="*{name}" maxlength="100" required>
+      <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+
+      <label for="emailDisplay">Email</label>
+      <input type="email" id="emailDisplay" th:value="${customer.email}" readonly disabled>
+      <p class="form-hint">Your email is your account identifier and can't be changed.</p>
+
+      <label for="phoneNumber">Phone number</label>
+      <input type="tel" id="phoneNumber" th:field="*{phoneNumber}" maxlength="20" required>
+      <div class="field-error" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></div>
+
+      <label for="address">Delivery address</label>
+      <textarea id="address" th:field="*{address}" rows="3" maxlength="255" required></textarea>
+      <div class="field-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+
+      <h2 class="section-title">Delivery location on map</h2>
+      <input type="hidden" id="latitude" th:field="*{latitude}">
+      <input type="hidden" id="longitude" th:field="*{longitude}">
+      <div class="field-error" th:if="${#fields.hasErrors('latitude')}" th:errors="*{latitude}"></div>
+      <div class="field-error" th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}"></div>
+
+      <div th:replace="~{fragments/location-picker :: picker('#latitude', '#longitude', '#address', 'profile-map-body', false)}"></div>
+
+      <div class="button-row">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a th:href="@{/customer/profile}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

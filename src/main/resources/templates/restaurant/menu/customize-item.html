@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Configure: ' + ${menuItem.name} + ' | SmartBite Manager'">Configure Item</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/smartbite.css(v=5.0)}" rel="stylesheet">
+    <style>
+        .cust-group-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .cust-group-header {
+            background: linear-gradient(180deg, #FAFAFA 0%, #F5F5F2 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cust-group-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 99px;
+            background: var(--brand);
+            color: #fff;
+            letter-spacing: 0.4px;
+        }
+        .cust-option-row {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            border-bottom: 1px solid #F0F0EE;
+            transition: background 0.12s;
+        }
+        .cust-option-row:last-child { border-bottom: none; }
+        .cust-option-row:hover { background: #FAFAF8; }
+        .cust-option-row.disabled-opt {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+        .cust-option-name { flex: 1; font-size: 14px; font-weight: 500; }
+        .cust-option-price {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--brand);
+            min-width: 110px;
+            text-align: right;
+        }
+        .cust-option-price.free { color: #9CA3AF; font-weight: 400; }
+        .price-summary {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 20px 24px;
+            position: sticky;
+            top: 80px;
+        }
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #F5F5F3;
+        }
+        .price-row:last-child { border-bottom: none; }
+        .price-row.total {
+            border-top: 2px solid var(--border);
+            border-bottom: none;
+            padding-top: 14px;
+            margin-top: 6px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--brand);
+        }
+    </style>
+</head>
+<body>
+<div class="sb-wrapper">
+    <aside class="sb-sidebar" id="sidebar">
+        <div class="sb-logo">
+            <div class="sb-logo-icon"><img th:src="@{/images/logo-icon.png}" alt="SmartBite" class="sb-logo-img"></div>
+            <div class="sb-logo-text"><span class="sb-brand">SmartBite</span><span class="sb-tagline">Manager Portal</span></div>
+        </div>
+        <nav class="sb-nav">
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MAIN</span>
+                <a th:href="@{/dashboard}" class="sb-nav-link"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+                <a th:href="@{/orders}" class="sb-nav-link"><i class="bi bi-receipt-cutoff"></i><span>Live Orders</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MANAGEMENT</span>
+                <a th:href="@{/menu/manage}" class="sb-nav-link active"><i class="bi bi-journal-text"></i><span>Menu Management</span></a>
+                <a th:href="@{/staff}" class="sb-nav-link"><i class="bi bi-people-fill"></i><span>Staff &amp; Shifts</span></a>
+                <a th:href="@{/hours}" class="sb-nav-link"><i class="bi bi-clock-fill"></i><span>Operating Hours</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">ACCOUNT</span>
+                <a th:href="@{/logout}" class="sb-nav-link sb-nav-logout"><i class="bi bi-box-arrow-left"></i><span>Logout</span></a>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="sb-main">
+        <header class="sb-header">
+            <div class="sb-header-left"><button class="sb-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button></div>
+            <div class="sb-header-right"><div class="sb-avatar">RL</div></div>
+        </header>
+
+        <main class="sb-content">
+
+            <!-- Breadcrumb / Back -->
+            <div class="mb-3">
+                <a th:href="@{/menu/manage}" class="text-decoration-none text-muted small">
+                    <i class="bi bi-arrow-left me-1"></i>Menu Management
+                </a>
+                <span class="text-muted small mx-1">/</span>
+                <span class="text-muted small" th:text="${menuItem.name}"></span>
+            </div>
+
+            <!-- Page Header -->
+            <div class="sb-page-header mb-4">
+                <div>
+                    <h2 class="sb-page-title" th:text="${menuItem.name}">Item</h2>
+                    <p class="sb-page-sub">Configure customization options and calculate pricing</p>
+                </div>
+                <a th:href="@{/menu/customization}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-sliders me-1"></i>Manage All Options
+                </a>
+            </div>
+
+            <div class="row g-4">
+
+                <!-- Left: Option Groups -->
+                <div class="col-lg-7">
+
+                    <!-- Item summary card -->
+                    <div class="sb-card mb-4">
+                        <div class="sb-card-body">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <span class="badge bg-secondary mb-1"
+                                          th:text="${menuItem.category != null ? menuItem.category.name : ''}">
+                                    </span>
+                                    <div class="small text-muted" th:text="${menuItem.description}"></div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="small text-muted">Base Price</div>
+                                    <div class="fs-5 fw-bold"
+                                         style="color:var(--brand);"
+                                         th:text="'Rs. ' + ${#numbers.formatDecimal(menuItem.price, 0, 'COMMA', 0, 'POINT')}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- No options configured -->
+                    <div th:if="${#maps.isEmpty(groupedOptions)}" class="sb-empty-state">
+                        <i class="bi bi-sliders"></i>
+                        <p>No customization options configured for this item.</p>
+                        <a th:href="@{/menu/customization/new}" class="btn btn-sb-primary btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>Add Options
+                        </a>
+                    </div>
+
+                    <!-- Option Groups -->
+                    <div th:unless="${#maps.isEmpty(groupedOptions)}">
+                        <div th:each="groupEntry : ${groupedOptions}">
+                            <div class="cust-group-card">
+                                <div class="cust-group-header">
+                                    <span class="cust-group-badge" th:text="${groupEntry.key.name()}">GROUP</span>
+                                    <span class="fw-semibold small" th:switch="${groupEntry.key.name()}">
+                                        <span th:case="'SIZE'">Size</span>
+                                        <span th:case="'BASE'">Base / Sauce</span>
+                                        <span th:case="'MEAT'">Meat</span>
+                                        <span th:case="'TOPPING'">Toppings</span>
+                                        <span th:case="'PROTEIN'">Protein</span>
+                                        <span th:case="'INGREDIENT'">Ingredients</span>
+                                        <span th:case="'SAUCE'">Sauces</span>
+                                        <span th:case="'CHEESE'">Cheese</span>
+                                        <span th:case="'DRINK_SIZE'">Size</span>
+                                        <span th:case="'ICE'">Ice Level</span>
+                                        <span th:case="'SUGAR'">Sugar Level</span>
+                                        <span th:case="'OTHER'">Other</span>
+                                        <span th:case="*" th:text="${groupEntry.key.name()}"></span>
+                                    </span>
+                                    <span class="ms-auto small text-muted"
+                                          th:text="${groupEntry.value[0].selectionMode.name() == 'SINGLE' ? 'Choose one' : 'Choose multiple'}">
+                                    </span>
+                                </div>
+
+                                <div th:each="opt : ${groupEntry.value}"
+                                     th:class="${opt.available} ? 'cust-option-row' : 'cust-option-row disabled-opt'">
+
+                                    <!-- Radio for SINGLE -->
+                                    <div th:if="${opt.selectionMode.name() == 'SINGLE'}" class="me-3">
+                                        <input type="radio"
+                                               class="form-check-input cust-radio"
+                                               th:name="${'grp_' + groupEntry.key.name()}"
+                                               th:value="${opt.id}"
+                                               th:data-price="${opt.additionalPrice}"
+                                               th:data-name="${opt.name}"
+                                               th:data-group="${groupEntry.key.name()}"
+                                               th:disabled="${!opt.available}">
+                                    </div>
+
+                                    <!-- Checkbox for MULTIPLE -->
+                                    <div th:if="${opt.selectionMode.name() != 'SINGLE'}" class="me-3">
+                                        <input type="checkbox"
+                                               class="form-check-input cust-check"
+                                               th:value="${opt.id}"
+                                               th:data-price="${opt.additionalPrice}"
+                                               th:data-name="${opt.name}"
+                                               th:data-group="${groupEntry.key.name()}"
+                                               th:disabled="${!opt.available}">
+                                    </div>
+
+                                    <div class="cust-option-name">
+                                        <span th:text="${opt.name}">Option</span>
+                                        <span th:if="${!opt.available}"
+                                              class="badge bg-secondary ms-2 small">Unavailable</span>
+                                    </div>
+
+                                    <div th:if="${opt.additionalPrice.signum() == 0}"
+                                         class="cust-option-price free">Included</div>
+                                    <div th:unless="${opt.additionalPrice.signum() == 0}"
+                                         class="cust-option-price"
+                                         th:text="'+ Rs. ' + ${#numbers.formatDecimal(opt.additionalPrice, 0, 'COMMA', 0, 'POINT')}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="calcBtn" class="btn btn-sb-primary w-100 py-2 fw-semibold">
+                            <i class="bi bi-calculator me-2"></i>Calculate Price
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Price Summary -->
+                <div class="col-lg-5">
+                    <div class="price-summary">
+                        <h6 class="fw-semibold mb-3">
+                            <i class="bi bi-receipt me-2 text-muted"></i>Order Summary
+                        </h6>
+
+                        <div class="price-row">
+                            <span class="text-muted">Item</span>
+                            <span class="fw-semibold small text-end" th:text="${menuItem.name}"></span>
+                        </div>
+                        <div class="price-row">
+                            <span class="text-muted">Base Price</span>
+                            <span class="fw-semibold" id="basePrice"
+                                  th:text="'Rs. ' + ${#numbers.formatDecimal(menuItem.price, 0, 'COMMA', 0, 'POINT')}">
+                            </span>
+                        </div>
+                        <div class="price-row">
+                            <span class="text-muted">Customizations</span>
+                            <span id="customizationTotal" class="fw-semibold text-muted">Rs. 0</span>
+                        </div>
+                        <div class="price-row total">
+                            <span>Total</span>
+                            <span id="finalPrice"
+                                  th:text="'Rs. ' + ${#numbers.formatDecimal(menuItem.price, 0, 'COMMA', 0, 'POINT')}">
+                            </span>
+                        </div>
+
+                        <!-- Selected items summary -->
+                        <div class="mt-4" id="selectedSummaryBox" style="display:none;">
+                            <p class="text-muted small fw-semibold mb-2">SELECTED OPTIONS</p>
+                            <div id="selectedList" class="small"></div>
+                        </div>
+
+                        <!-- Error -->
+                        <div id="calcError" class="alert alert-danger mt-3 small py-2 px-3" style="display:none;"></div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<div id="jsData"
+     th:data-item-id="${menuItem.id}"
+     th:data-base-price="${menuItem.price}"
+     style="display:none;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/menu-customization.js}"></script>
+<script>
+    document.getElementById('sidebarToggle')?.addEventListener('click', function () {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+        document.querySelector('.sb-main').classList.toggle('expanded');
+    });
+</script>
+</body>
+</html>

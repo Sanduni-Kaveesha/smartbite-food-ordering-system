@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-col footer-brand">
+      <strong class="footer-wordmark">Smart<span>-</span>Bite</strong>
+      <p>Order your favourites and have them delivered fresh, fast and hot to your door.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Get in touch</h3>
+      <p>Smart-Bite Kitchens<br>123 Galle Road, Colombo</p>
+      <p><a href="mailto:hello@smartbite.example">hello@smartbite.example</a></p>
+    </div>
+    <div class="footer-col">
+      <h3>Quick links</h3>
+      <ul class="footer-links">
+        <li><a th:href="@{/customer/menu}">Menu</a></li>
+        <li><a th:href="@{/customer/cart}">Your cart</a></li>
+        <li><a th:href="@{/customer/orders}">Order history</a></li>
+        <li><a th:href="@{/customer/profile}">My profile</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Smart-Bite. All rights reserved.</span>
+    <span>SE2030 group project — 2026-Y2-S1-MLB-B9G2-03</span>
+  </div>
+</footer>
+</body>
+</html>

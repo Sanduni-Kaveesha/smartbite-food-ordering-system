@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delayed Orders | SmartBite Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/smartbite.css(v=5.1)}" rel="stylesheet">
+    <style>
+        @keyframes pulseGlow {
+            0%   { box-shadow: 0 0 0 0 rgba(229,62,62,0.7); border-color: #E53E3E; background: #FFF5F5; }
+            50%  { box-shadow: 0 0 22px 6px rgba(229,62,62,0.45); border-color: #FF0000; background: #FFE8E8; }
+            100% { box-shadow: 0 0 0 0 rgba(229,62,62,0.7); border-color: #E53E3E; background: #FFF5F5; }
+        }
+        .blinking-glow { animation: pulseGlow 1.2s infinite ease-in-out; }
+        @keyframes sirenIconPulse {
+            from { transform: scale(0.92); opacity: 0.85; }
+            to   { transform: scale(1.12); opacity: 1; }
+        }
+        .siren-pulse-icon {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: #DC2626; color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; flex-shrink: 0;
+            animation: sirenIconPulse 0.9s infinite alternate;
+        }
+        .btn-alert-sup {
+            border-radius: 8px; font-size: 13px;
+            background: #DC2626; border: 1px solid #B91C1C;
+            color: #fff; font-weight: 600;
+            padding: 10px 14px; height: 42px;
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 6px; flex: 1; white-space: nowrap;
+            transition: all 0.2s; text-decoration: none; cursor: pointer;
+        }
+        .btn-alert-sup:hover {
+            background: #B91C1C; color: #fff;
+            box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+        }
+        .btn-reassign {
+            height: 42px; flex: 1; white-space: nowrap;
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 6px; padding: 10px 14px;
+        }
+        .delayed-page-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+        }
+        .delayed-page-title {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .delayed-title-icon {
+            width: 44px; height: 44px; background: #DC2626; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 22px;
+        }
+        .delayed-empty-state {
+            text-align: center; padding: 72px 24px; color: #6b7280;
+        }
+        .delayed-empty-state i { font-size: 52px; color: #22c55e; margin-bottom: 16px; display: block; }
+        .delayed-empty-state h4 { font-size: 18px; font-weight: 700; color: #374151; margin-bottom: 8px; }
+
+        /* Bangle notification status bar */
+        .bangle-status-bar {
+            display: flex; align-items: center; gap: 8px;
+            margin-top: 10px; padding: 8px 12px;
+            border-radius: 8px; font-size: 12.5px; font-weight: 600;
+            border: 1px solid;
+        }
+        .bangle-status-bar.pending  { background: #FEF9C3; border-color: #FDE047; color: #713F12; }
+        .bangle-status-bar.accepted { background: #DCFCE7; border-color: #86EFAC; color: #14532D; }
+        .bangle-status-bar.rejected { background: #FEE2E2; border-color: #FCA5A5; color: #7F1D1D; }
+        .bangle-status-bar.none     { background: #F3F4F6; border-color: #D1D5DB; color: #6B7280; }
+        @keyframes spinPulse {
+            0% { transform: rotate(0deg); opacity: 1; }
+            100% { transform: rotate(360deg); opacity: 0.6; }
+        }
+        .bangle-spin { animation: spinPulse 1.2s linear infinite; display: inline-block; }
+    </style>
+</head>
+<body>
+<div class="sb-wrapper">
+    <!-- SIDEBAR -->
+    <aside class="sb-sidebar" id="sidebar">
+        <div class="sb-logo">
+            <div class="sb-logo-icon"><img th:src="@{/images/logo-icon.png}" src="/images/logo-icon.png" alt="SmartBite" class="sb-logo-img"></div>
+            <div class="sb-logo-text"><span class="sb-brand">SmartBite</span><span class="sb-tagline">Manager Portal</span></div>
+        </div>
+        <nav class="sb-nav">
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MAIN</span>
+                <a th:href="@{/dashboard}" class="sb-nav-link"><span class="sb-nav-glyph">▦</span><span>Dashboard</span></a>
+                <a th:href="@{/orders}" class="sb-nav-link active"><span class="sb-nav-glyph">☰</span><span>Live Orders</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MANAGEMENT</span>
+                <a th:href="@{/menu/manage}" class="sb-nav-link"><span class="sb-nav-glyph">▤</span><span>Menu Management</span></a>
+                <a th:href="@{/staff}" class="sb-nav-link"><span class="sb-nav-glyph">◔</span><span>Staff &amp; Shifts</span></a>
+                <a th:href="@{/hours}" class="sb-nav-link"><span class="sb-nav-glyph">◷</span><span>Operating Hours</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">INSIGHTS</span>
+                <a th:href="@{/reports}" class="sb-nav-link"><span class="sb-nav-glyph">◱</span><span>Sales Reports</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">ACCOUNT</span>
+                <a th:href="@{/logout}" class="sb-nav-link sb-nav-logout"><span class="sb-nav-glyph">⏻</span><span>Logout</span></a>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="sb-main">
+        <header class="sb-header">
+            <div class="sb-header-left">
+                <button class="sb-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+                <div class="sb-greeting">
+                    <h1 class="sb-greeting-name">Good Afternoon, Mr Roshan Liyanage</h1>
+                    <p class="sb-greeting-role">Restaurant Operations Manager</p>
+                </div>
+            </div>
+            <div class="sb-header-right">
+                <div class="sb-avatar">RL</div>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        <div class="sb-alerts-container">
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show sb-alert" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show sb-alert" role="alert">
+                <i class="bi bi-exclamation-circle-fill me-2"></i><span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+
+        <main class="sb-content">
+            <!-- Page Header -->
+            <div class="delayed-page-header">
+                <div class="delayed-page-title">
+                    <div class="delayed-title-icon">
+                        <i class="bi bi-exclamation-octagon-fill"></i>
+                    </div>
+                    <div>
+                        <h2 class="sb-page-title mb-0">Delayed Orders</h2>
+                        <p class="sb-page-sub mb-0">
+                            Orders exceeding preparation time — reassign staff or alert section head
+                            <span class="badge bg-danger ms-2"
+                                  th:if="${delayedOrders != null and not #lists.isEmpty(delayedOrders)}"
+                                  th:text="${#lists.size(delayedOrders)} + ' Overdue'">0 Overdue</span>
+                        </p>
+                    </div>
+                </div>
+                <a th:href="@{/dashboard}" class="btn-sb-outline">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+
+            <!-- Empty State -->
+            <div class="delayed-empty-state" th:if="${delayedOrders == null or #lists.isEmpty(delayedOrders)}">
+                <i class="bi bi-check-circle-fill"></i>
+                <h4>No Delayed Orders</h4>
+                <p class="text-muted">All orders are running on schedule. Kitchen operations are normal.</p>
+                <a th:href="@{/dashboard}" class="btn btn-sb-primary mt-2">
+                    <i class="bi bi-speedometer2 me-1"></i>Back to Dashboard
+                </a>
+            </div>
+
+            <!-- Delayed Order Cards -->
+            <div th:if="${delayedOrders != null and not #lists.isEmpty(delayedOrders)}">
+                <div class="sb-delayed-grid">
+                    <div class="sb-delayed-card blinking-glow" th:each="dOrder : ${delayedOrders}">
+                        <!-- Card Top: Order Number + Delay Badge -->
+                        <div class="sb-delayed-card-top">
+                            <div>
+                                <span class="sb-delayed-card-number" th:text="${dOrder.orderNumber}">#1030</span>
+                                <span class="badge bg-secondary ms-1" th:text="${dOrder.orderType}">DINE_IN</span>
+                                <span class="text-muted small ms-1" th:if="${dOrder.tableNumber}" th:text="'Table ' + ${dOrder.tableNumber}">Table 4</span>
+                            </div>
+                            <span class="sb-delay-overdue-pill">
+                                <i class="bi bi-clock-history"></i>
+                                <span th:text="'+' + ${dOrder.delayMinutes} + 'm overdue'">+12m overdue</span>
+                            </span>
+                        </div>
+
+                        <!-- Order Detail Row -->
+                        <div class="d-flex gap-3 mt-2 mb-1 flex-wrap">
+                            <span class="text-muted small">
+                                <i class="bi bi-person me-1"></i>
+                                <span th:text="${dOrder.customerName != null ? dOrder.customerName : 'Walk-in'}">Customer</span>
+                            </span>
+                            <span class="text-muted small">
+                                <i class="bi bi-stopwatch me-1"></i>
+                                Elapsed: <strong th:text="${dOrder.elapsedMinutes} + 'm'">35m</strong>
+                                / Expected: <span th:text="${dOrder.expectedPrepMinutes} + 'm'">25m</span>
+                            </span>
+                            <span class="text-muted small">
+                                <i class="bi bi-currency-exchange me-1"></i>
+                                <span th:text="'Rs. ' + ${#numbers.formatDecimal(dOrder.totalAmount, 0, 'COMMA', 0, 'POINT')}">Rs. 1,200</span>
+                            </span>
+                        </div>
+
+                        <!-- Menu Items -->
+                        <div class="sb-delayed-items">
+                            <i class="bi bi-bag-check me-1 text-muted"></i>
+                            <span th:text="${#strings.arrayJoin(dOrder.itemNames, ', ')}">2x Chicken Kottu, 1x Mango Juice</span>
+                        </div>
+
+                        <!-- Currently Preparing + Staff Chain -->
+                        <div class="sb-delayed-staff-box">
+                            <div class="sb-staff-assigned-line">
+                                <span class="text-muted"><i class="bi bi-person-badge me-1"></i>Currently Preparing:</span>
+                                <span class="sb-staff-name-highlight">
+                                    <span th:text="${dOrder.currentStaffName}">Ravi Jayasinghe</span>
+                                    <span class="badge bg-light text-dark border ms-1" style="font-size: 10px;" th:text="${dOrder.currentStaffRole}">KITCHEN</span>
+                                </span>
+                            </div>
+
+                            <!-- Staff Chain History -->
+                            <div class="sb-staff-chain-wrapper" th:if="${dOrder.staffChain != null and not #lists.isEmpty(dOrder.staffChain)}">
+                                <div class="sb-staff-chain-title"><i class="bi bi-diagram-3 me-1"></i>Staff Chain:</div>
+                                <div th:each="step : ${dOrder.staffChain}" class="sb-staff-chain-item" th:classappend="${step.current} ? 'active' : ''">
+                                    <span class="sb-staff-chain-dot"></span>
+                                    <span th:text="${step.staffName}">Staff Name</span>
+                                    <span class="text-muted small" th:if="${step.assignedAt != null}" th:text="'(' + ${#temporals.format(step.assignedAt, 'HH:mm')} + ')'"> (14:15)</span>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 9px;" th:if="${step.current}">ACTIVE</span>
+                                    <span class="text-muted small fst-italic" th:if="${not step.current and step.reason != null}" th:text="'- ' + ${step.reason}">- Reassigned</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bangle Notification Status -->
+                        <div class="bangle-status-bar none"
+                             th:id="'bangle-status-' + ${dOrder.orderId}"
+                             th:attr="data-order-id=${dOrder.orderId}">
+                            <i class="bi bi-smartwatch"></i>
+                            <span>Bangle Status: <strong id="'bangle-label-' + ${dOrder.orderId}">Checking...</strong></span>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 mt-3" style="align-items: stretch;">
+                            <button type="button" class="btn-reassign"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#reassignModal"
+                                    th:data-order-id="${dOrder.orderId}"
+                                    th:data-order-number="${dOrder.orderNumber}"
+                                    th:data-current-staff="${dOrder.currentStaffName}"
+                                    onclick="openReassignModal(this)">
+                                <i class="bi bi-arrow-repeat text-danger"></i>
+                                <span>Reassign Staff</span>
+                            </button>
+                            <button type="button" class="btn-alert-sup"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#alertSupervisorModal"
+                                    th:data-order-id="${dOrder.orderId}"
+                                    th:data-order-number="${dOrder.orderNumber}"
+                                    th:data-delay="${dOrder.delayMinutes}"
+                                    onclick="openAlertModal(this)">
+                                <i class="bi bi-broadcast"></i>
+                                <span>Alert Section Head</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- ══ Staff Reassignment Modal ══ -->
+<div class="modal fade" id="reassignModal" tabindex="-1" aria-labelledby="reassignModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+        <div class="modal-content" style="border-radius: 16px; border: 1px solid #E2E4E8; box-shadow: 0 16px 40px rgba(0,0,0,0.12); overflow: hidden;">
+            <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
+                <div>
+                    <h5 class="modal-title fw-bold text-danger" id="reassignModalLabel" style="font-size: 19px;">
+                        <i class="bi bi-arrow-repeat me-1"></i>Reassign Delayed Order
+                    </h5>
+                    <p class="text-muted small mb-0 mt-1">Escalate order preparation to another active staff member on duty.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/dashboard/reassign" method="post">
+                <input type="hidden" name="orderId" id="modalOrderId">
+                <div class="modal-body px-4 py-3">
+                    <div class="p-3 mb-3 bg-light rounded-3 border">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">Target Order:</span>
+                            <span class="fw-bold" id="modalOrderNum">#1030</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted small">Current Lead:</span>
+                            <span class="fw-semibold text-danger" id="modalCurrentStaff">Ravi Jayasinghe</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="staffSelect" class="form-label fw-semibold" style="font-size: 13.5px;">Assign New Staff Member</label>
+                        <select class="form-select" name="staffId" id="staffSelect" required>
+                            <option value="">-- Choose on-duty staff --</option>
+                            <option th:each="staff : ${availableStaff}"
+                                    th:value="${staff.staffId}"
+                                    th:text="${staff.fullName} + ' [' + ${staff.department} + '] (' + ${staff.role} + ' - ' + ${staff.currentStation} + ') [' + ${staff.activeAssignedOrders} + ' active]'">
+                                Nimal Bandara [Kitchen] (Kitchen Staff - Cooking) [1 active]
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="reassignReason" class="form-label fw-semibold" style="font-size: 13.5px;">Reason for Escalation</label>
+                        <select class="form-select mb-2" id="reasonPreset" onchange="document.getElementById('reassignReason').value = this.value">
+                            <option value="Station workload bottleneck - reassigning to expedite">Station workload bottleneck</option>
+                            <option value="Chef request for backup preparation">Chef request for backup</option>
+                            <option value="Kitchen station equipment delay">Kitchen station equipment delay</option>
+                            <option value="Priority customer escalation">Priority customer escalation</option>
+                        </select>
+                        <input type="text" class="form-control" name="reason" id="reassignReason"
+                               value="Station workload bottleneck - reassigning to expedite"
+                               placeholder="Custom escalation note...">
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0 pb-4 px-4 gap-2">
+                    <button type="button" class="btn btn-outline-secondary px-3 py-2" data-bs-dismiss="modal" style="border-radius: 8px; font-size: 14px;">Cancel</button>
+                    <button type="submit" class="btn btn-danger px-4 py-2" style="border-radius: 8px; font-size: 14px; background: #DC2626; border-color: #B91C1C;">
+                        Confirm Reassignment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ══ Send Alert to Section Head Modal ══ -->
+<div class="modal fade" id="alertSupervisorModal" tabindex="-1" aria-labelledby="alertSupervisorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
+        <div class="modal-content" style="border-radius: 16px; border: 1px solid #FED7D7; box-shadow: 0 16px 40px rgba(220,38,38,0.18); overflow: hidden;">
+            <div class="modal-header pb-0 pt-4 px-4 border-bottom-0" style="background: #FFF5F5;">
+                <div>
+                    <h5 class="modal-title fw-bold text-danger d-flex align-items-center gap-2" id="alertSupervisorModalLabel" style="font-size: 19px;">
+                        <i class="bi bi-broadcast"></i>Send Alert to Section Head
+                    </h5>
+                    <p class="text-muted small mb-0 mt-1">Dispatches an urgent visual &amp; audio notification to the department supervisor's dashboard.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/dashboard/alert/send" method="post" id="alertForm">
+                <input type="hidden" name="orderId" id="alertOrderId">
+                <input type="hidden" name="orderNumber" id="alertOrderNumber">
+
+                <div class="modal-body px-4 py-3">
+                    <div class="p-3 mb-3 rounded-3 border d-flex justify-content-between align-items-center" style="background: #FFF5F5; border-color: #FEB2B2 !important;">
+                        <div>
+                            <span class="text-muted small d-block">Target Order:</span>
+                            <span class="fw-bold fs-6 text-danger" id="alertOrderNumDisplay">General Broadcast</span>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted small d-block">Status:</span>
+                            <span class="badge bg-danger" id="alertDelayDisplay">Urgent Attention</span>
+                        </div>
+                    </div>
+
+                    <!-- Target Department & Section Head -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" style="font-size: 13.5px;">Select Section Head / Department</label>
+                        <select class="form-select" name="department" id="alertDeptSelect" required onchange="updateSupervisorName()">
+                            <option value="Kitchen" data-supervisor="Prasad Gunasekara">Kitchen Supervisor — Prasad Gunasekara</option>
+                            <option value="Delivery" data-supervisor="Nilufar Rasheed">Delivery Ride Coordinator — Nilufar Rasheed</option>
+                            <option value="Inventory" data-supervisor="Chamara Weerasinghe">Inventory Manager — Chamara Weerasinghe</option>
+                            <option value="Floor" data-supervisor="Restaurant Manager">Floor — Restaurant Manager</option>
+                        </select>
+                        <input type="hidden" name="supervisorName" id="alertSupervisorName" value="Prasad Gunasekara">
+                    </div>
+
+                    <!-- Priority Level -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" style="font-size: 13.5px;">Priority Level</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="priority" id="priUrgent" value="URGENT" checked>
+                                <label class="form-check-label fw-bold text-danger" for="priUrgent">🚨 URGENT</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="priority" id="priCritical" value="CRITICAL">
+                                <label class="form-check-label fw-bold text-danger-emphasis" for="priCritical">⚡ CRITICAL</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="priority" id="priHigh" value="HIGH">
+                                <label class="form-check-label fw-semibold text-warning-emphasis" for="priHigh">⚠️ HIGH</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Preset Messages -->
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold" style="font-size: 13.5px;">Message to Section Head</label>
+                        <select class="form-select mb-2" id="alertPreset" onchange="document.getElementById('alertMessageText').value = this.value">
+                            <option value="Kitchen station bottleneck! Order is delayed past estimated completion time. Expedite cooking immediately.">Kitchen station bottleneck — expedite cooking immediately</option>
+                            <option value="Customer is inquiring about delayed order. Please reallocate backup chef to this order now.">Customer inquiring — reallocate backup chef now</option>
+                            <option value="Kitchen station equipment or prep delay detected. Please check line status.">Equipment/prep delay — check line status</option>
+                            <option value="Order packed and awaiting immediate delivery dispatch. Please assign priority rider.">Awaiting delivery dispatch — assign priority rider</option>
+                            <option value="Stock/ingredient shortage reported for this order. Please expedite inventory replenishing.">Ingredient shortage — replenish inventory</option>
+                        </select>
+                        <textarea class="form-control" name="message" id="alertMessageText" rows="3" required
+                                  placeholder="Type instructions or urgency notes to the section head...">Kitchen station bottleneck! Order is delayed past estimated completion time. Expedite cooking immediately.</textarea>
+                    </div>
+
+                    <div class="mt-2 text-end">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="playSirenSound(true)">
+                            <i class="bi bi-volume-up me-1"></i>Test Siren Sound
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0 pb-4 px-4 gap-2">
+                    <button type="button" class="btn btn-outline-secondary px-3 py-2" data-bs-dismiss="modal" style="border-radius: 8px; font-size: 14px;">Cancel</button>
+                    <button type="submit" class="btn btn-danger px-4 py-2 fw-semibold" style="border-radius: 8px; font-size: 14px; background: #DC2626; border-color: #B91C1C;">
+                        <i class="bi bi-send-fill me-1"></i>Dispatch Alert
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+        document.querySelector('.sb-main').classList.toggle('expanded');
+    });
+
+    function setGreeting() {
+        const h = new Date().getHours();
+        const g = h < 12 ? 'Morning' : (h < 18 ? 'Afternoon' : 'Evening');
+        const el = document.querySelector('.sb-greeting-name');
+        if (el) el.textContent = 'Good ' + g + ', Mr Roshan Liyanage';
+    }
+    setGreeting();
+
+    function openReassignModal(btn) {
+        const orderId = btn.dataset.orderId || '';
+        const orderNum = btn.dataset.orderNumber || '';
+        const currentStaff = btn.dataset.currentStaff || '';
+        document.getElementById('modalOrderId').value = orderId;
+        document.getElementById('modalOrderNum').textContent = orderNum;
+        document.getElementById('modalCurrentStaff').textContent = currentStaff;
+    }
+
+    function openAlertModal(btn) {
+        const orderId = btn.dataset.orderId || '';
+        const orderNum = btn.dataset.orderNumber || '#1030';
+        const delay = btn.dataset.delay || '0';
+        document.getElementById('alertOrderId').value = orderId;
+        document.getElementById('alertOrderNumber').value = orderNum;
+        document.getElementById('alertOrderNumDisplay').textContent = orderNum;
+        document.getElementById('alertDelayDisplay').textContent = '+' + delay + 'm Overdue';
+        const customMsg = 'Order ' + orderNum + ' is delayed by +' + delay + 'm in kitchen! Please expedite preparation and assign backup chef immediately.';
+        document.getElementById('alertMessageText').value = customMsg;
+        updateSupervisorName();
+    }
+
+    function updateSupervisorName() {
+        const select = document.getElementById('alertDeptSelect');
+        if (!select) return;
+        const selectedOption = select.options[select.selectedIndex];
+        const supervisor = selectedOption ? selectedOption.getAttribute('data-supervisor') : '';
+        const supInput = document.getElementById('alertSupervisorName');
+        if (supInput) supInput.value = supervisor || '';
+    }
+
+    // Emergency Siren (Web Audio API)
+    let audioCtx = null;
+    function playSirenSound(isManual = false) {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            for (let i = 0; i < 3; i++) {
+                const step = now + (i * 0.32);
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(880, step);
+                osc.frequency.exponentialRampToValueAtTime(1174, step + 0.15);
+                osc.frequency.exponentialRampToValueAtTime(880, step + 0.30);
+                gain.gain.setValueAtTime(0.001, step);
+                gain.gain.linearRampToValueAtTime(0.3, step + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.001, step + 0.30);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(step);
+                osc.stop(step + 0.31);
+            }
+        } catch(e) { console.warn('Siren audio error:', e); }
+    }
+
+    setTimeout(() => { document.querySelectorAll('.sb-alert').forEach(el => { bootstrap.Alert.getOrCreateInstance(el).close(); }); }, 4000);
+
+    // ── Live Bangle Status Polling ──
+    // Polls /api/staff/notifications/order/{orderId}/status every 8 seconds
+    // Updates each card's status bar with PENDING / ACCEPTED / REJECTED
+    function pollBangleStatus() {
+        document.querySelectorAll('.bangle-status-bar').forEach(bar => {
+            const orderId = bar.getAttribute('data-order-id');
+            if (!orderId) return;
+
+            fetch('/api/staff/notifications/order/' + orderId + '/status')
+                .then(r => r.json())
+                .then(notifications => {
+                    bar.className = 'bangle-status-bar';
+                    const strongEl = bar.querySelector('strong');
+                    const spanEl   = bar.querySelector('span');
+
+                    if (!notifications || notifications.length === 0) {
+                        bar.classList.add('none');
+                        if (spanEl) spanEl.innerHTML = '⌚ Bangle: <strong>No notification sent yet</strong>';
+                        return;
+                    }
+
+                    // Most recent notification
+                    const latest = notifications[0];
+                    const staffName = latest.staff ? latest.staff.fullName : 'Staff';
+
+                    switch (latest.status) {
+                        case 'PENDING':
+                            bar.classList.add('pending');
+                            if (spanEl) spanEl.innerHTML =
+                                '<span class="bangle-spin">⌚</span> Bangle: <strong>Waiting for ' + staffName + ' to Accept/Reject...</strong>';
+                            break;
+                        case 'ACCEPTED':
+                            bar.classList.add('accepted');
+                            if (spanEl) spanEl.innerHTML =
+                                '✅ Bangle: <strong>' + staffName + ' ACCEPTED the assignment</strong>';
+                            break;
+                        case 'REJECTED':
+                            bar.classList.add('rejected');
+                            if (spanEl) spanEl.innerHTML =
+                                '❌ Bangle: <strong>' + staffName + ' REJECTED — Please reassign to another staff</strong>';
+                            break;
+                        default:
+                            bar.classList.add('none');
+                            if (spanEl) spanEl.innerHTML = '⌚ Bangle: <strong>' + latest.status + '</strong>';
+                    }
+                })
+                .catch(() => {
+                    bar.className = 'bangle-status-bar none';
+                    const spanEl = bar.querySelector('span');
+                    if (spanEl) spanEl.innerHTML = '⌚ Bangle: <strong>Status unavailable</strong>';
+                });
+        });
+    }
+
+    // Poll immediately on load, then every 8 seconds
+    pollBangleStatus();
+    setInterval(pollBangleStatus, 8000);
+</script>
+</body>
+</html>

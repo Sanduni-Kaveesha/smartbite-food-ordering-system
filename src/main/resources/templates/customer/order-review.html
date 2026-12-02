@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Order review')}"></head>
+<body>
+
+<header th:replace="~{fragments/nav :: topbar('cart')}"></header>
+
+<main>
+  <div class="container">
+    <h1>Order Review</h1>
+    <p class="page-sub">Check your order and delivery details, then confirm. Nothing is ordered until you press Confirm Order.</p>
+
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <form th:action="@{/customer/order/confirm}" th:object="${orderRequest}" method="post"
+          class="review-layout" data-confirm="Place this order now?">
+
+      <div class="review-main">
+
+        <section class="card">
+          <h2>Items</h2>
+          <p class="review-customer">Customer: <strong th:text="${customer.name}">John Perera</strong></p>
+
+          <ul class="review-items">
+            <li th:each="line : ${lines}">
+              <span class="review-item-name">
+                <span th:text="${line.menuItem.name}">Classic Burger</span>
+                <span class="muted">× <span th:text="${line.quantity}">2</span></span>
+                <div th:if="${line.customizationNotes != null and !line.customizationNotes.isEmpty()}"
+                     class="small text-muted" style="font-size: 0.85rem;"
+                     th:text="${line.customizationNotes}">Options</div>
+              </span>
+              <span th:text="'Rs. ' + ${#numbers.formatDecimal(line.subtotal, 1, 'COMMA', 2, 'POINT')}">Rs. 1,700.00</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Delivery</h2>
+
+          <label for="deliveryAddress">Delivery address</label>
+          <textarea id="deliveryAddress" th:field="*{deliveryAddress}" rows="3" maxlength="255" required></textarea>
+          <div class="field-error" th:if="${#fields.hasErrors('deliveryAddress')}" th:errors="*{deliveryAddress}"></div>
+
+          <input type="hidden" id="deliveryLatitude" th:field="*{deliveryLatitude}">
+          <input type="hidden" id="deliveryLongitude" th:field="*{deliveryLongitude}">
+          <div class="field-error" th:if="${#fields.hasErrors('deliveryLatitude')}" th:errors="*{deliveryLatitude}"></div>
+          <div class="field-error" th:if="${#fields.hasErrors('deliveryLongitude')}" th:errors="*{deliveryLongitude}"></div>
+
+          <div th:replace="~{fragments/location-picker :: picker('#deliveryLatitude', '#deliveryLongitude', '#deliveryAddress', 'delivery-map-body', true)}"></div>
+
+          <button type="button" class="btn btn-secondary" data-toggle-target="#delivery-map-body"
+                  data-toggle-label-open="Hide map" aria-expanded="false" aria-controls="delivery-map-body">Change Location</button>
+
+          <label class="check check-block">
+            <input type="checkbox" th:field="*{saveToProfile}">
+            Also save this address and location to my profile
+          </label>
+          <p class="form-hint">This delivery address is stored with this order only. Changing your profile later never changes an old order.</p>
+        </section>
+
+        <section class="card">
+          <h2>Payment method</h2>
+          <p class="form-hint payment-hint">Choose how you will pay for this order.</p>
+
+          <div class="payment-options" role="radiogroup" aria-label="Payment method">
+            <label class="payment-option" th:each="method : ${paymentMethods}">
+              <input type="radio" th:field="*{paymentMethod}" th:value="${method.code}" required>
+              <span class="payment-option-body">
+                <strong th:text="${method.name}">Cash on Delivery</strong>
+                <span class="muted" th:text="${method.description}">Pay in cash to the rider.</span>
+              </span>
+            </label>
+          </div>
+          <div class="field-error" th:if="${#fields.hasErrors('paymentMethod')}" th:errors="*{paymentMethod}"></div>
+        </section>
+      </div>
+
+      <aside class="card summary-card">
+        <h2>Summary</h2>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span th:text="'Rs. ' + ${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">Rs. 2,800.00</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>TOTAL</span>
+          <span th:text="'Rs. ' + ${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">Rs. 2,800.00</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Confirm Order</button>
+        <a th:href="@{/customer/cart}" class="btn btn-outline btn-block">Back to Cart</a>
+      </aside>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

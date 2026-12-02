@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBite - Delivery & Dispatch</title>
+    <link rel="stylesheet" th:href="@{/css/dispatch-style.css}" href="/css/dispatch-style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>SmartBite</h2>
+            <p>Delivery & Dispatch</p>
+        </div>
+
+        <nav>
+            <a th:href="@{/dispatch}" href="/dispatch" class="active">Dashboard</a>
+            <a th:href="@{/customer-notifications.html}" href="/customer-notifications.html">Customer Notifications</a>
+            <a th:href="@{/rider-notifications.html}" href="/rider-notifications.html">Rider Notifications</a>
+        </nav>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Delivery Dashboard</h1>
+                <p>Manage deliveries and rider assignments</p>
+            </div>
+
+            <div>
+                <a th:href="@{/logout}" href="/logout" class="primary-btn" style="text-decoration: none; display: inline-flex; align-items: center; padding: 10px 18px; font-size: 13px; font-weight: 600;">Sign Out</a>
+            </div>
+        </header>
+
+
+        <!-- Statistics -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <h3>Total Deliveries</h3>
+                <p id="totalDeliveries">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pending</h3>
+                <p id="pendingDeliveries">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Assigned</h3>
+                <p id="assignedDeliveries">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Delivered</h3>
+                <p id="deliveredDeliveries">0</p>
+            </div>
+
+        </section>
+
+
+        <!-- Delivery Table -->
+        <section class="content-card">
+
+            <div class="section-header">
+                <h2>Delivery Assignments</h2>
+
+                <button id="refreshBtn" class="primary-btn" onclick="refreshDashboard(this)">
+                    Refresh
+                </button>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Delivery ID</th>
+                        <th>Order</th>
+                        <th>Delivery Address</th>
+                        <th>Rider</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="deliveryTable">
+
+                    <tr>
+                        <td colspan="6" class="empty-message">
+                            Loading delivery assignments...
+                        </td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Rider Section -->
+        <section class="content-card">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>Available Riders</h2>
+                    <p>Riders currently registered in the system</p>
+                </div>
+
+            </div>
+
+            <div id="riderList" class="rider-list">
+
+                <p>Loading riders...</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Assign Rider Modal -->
+
+<div id="assignModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>Assign Rider</h2>
+
+            <button class="close-btn" onclick="closeAssignModal()">
+                &times;
+            </button>
+
+        </div>
+
+        <p id="selectedDeliveryText">
+            Select a rider for this delivery.
+        </p>
+
+
+        <label for="riderSelect" style="display: block; margin-top: 15px; margin-bottom: 5px; font-weight: 600;">
+            Select Rider
+        </label>
+
+        <select id="riderSelect" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1;">
+            <option value="">
+                Select a rider
+            </option>
+        </select>
+
+
+        <div class="modal-actions" style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+
+            <button
+                    class="cancel-btn"
+                    style="padding: 10px 16px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; cursor: pointer;"
+                    onclick="closeAssignModal()">
+                Cancel
+            </button>
+
+            <button
+                    class="primary-btn"
+                    onclick="confirmAssignment()">
+                Assign Rider
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script th:src="@{/js/dispatch-dashboard.js}" src="/js/dispatch-dashboard.js"></script>
+
+</body>
+</html>

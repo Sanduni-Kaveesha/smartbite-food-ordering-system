@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff &amp; Shifts | SmartBite Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/smartbite.css(v=5.0)}" rel="stylesheet">
+    <style>
+        /* Supervisor contact cards */
+        .supervisor-card {
+            background:#fff; border:1px solid var(--border);
+            border-radius:var(--r-md); padding:14px 16px;
+            display:flex; align-items:center; gap:12px;
+            transition:box-shadow .15s;
+        }
+        .supervisor-card:hover { box-shadow:0 2px 10px rgba(0,0,0,.08); }
+        .supervisor-avatar {
+            width:42px; height:42px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            font-size:15px; font-weight:700; color:#fff; flex-shrink:0;
+        }
+        .supervisor-name { font-weight:600; font-size:13.5px; }
+        .supervisor-role { font-size:12px; color:var(--text-muted); }
+        .sup-actions { display:flex; gap:4px; flex-shrink:0; }
+
+        /* Department section */
+        .dept-block { border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden; margin-bottom:1.5rem; }
+        .dept-header {
+            padding:12px 18px; display:flex; align-items:center; gap:10px;
+            border-bottom:1px solid var(--border);
+        }
+        .dept-badge {
+            font-size:11px; font-weight:700; padding:3px 11px;
+            border-radius:99px; color:#fff; letter-spacing:.4px;
+        }
+        .dept-title { font-weight:600; font-size:14px; }
+        .dept-supervisor { font-size:12px; color:var(--text-muted); margin-left:auto; }
+
+        /* Per-dept mini stats */
+        .dept-stats {
+            display:flex; gap:0;
+            background:#FAFAF8; border-bottom:1px solid var(--border);
+        }
+        .dept-stat {
+            flex:1; padding:10px 14px; text-align:center;
+            border-right:1px solid var(--border);
+            font-size:12px;
+        }
+        .dept-stat:last-child { border-right:none; }
+        .dept-stat-val { font-size:20px; font-weight:700; line-height:1.2; }
+        .dept-stat-lbl { color:var(--text-muted); margin-top:1px; }
+
+        /* Colored stats themes matching department banners */
+        .dept-stats.colored-stats {
+            border-top: 1px solid rgba(255, 255, 255, 0.22);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+        }
+        .dept-stats.dept-stats-kitchen {
+            background: #E85D04;
+        }
+        .dept-stats.dept-stats-delivery {
+            background: #0077B6;
+        }
+        .dept-stats.dept-stats-inventory {
+            background: #2D6A4F;
+        }
+        .dept-stats.dept-stats-floor {
+            background: #495057;
+        }
+        .dept-stats.colored-stats .dept-stat {
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dept-stats.colored-stats .dept-stat:last-child {
+            border-right: none;
+        }
+        .dept-stats.colored-stats .dept-stat-val {
+            color: #ffffff !important;
+            font-weight: 800;
+        }
+        .dept-stats.colored-stats .dept-stat-lbl {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            font-size: 11.5px;
+            letter-spacing: 0.3px;
+        }
+
+        /* Shift table inside dept */
+        .dept-table { margin:0; }
+        .dept-empty { padding:24px; text-align:center; color:var(--text-muted); font-size:13px; }
+
+        /* Toggle arrow */
+        .dept-toggle { cursor:pointer; }
+        .dept-toggle .bi { transition:transform .2s; }
+        .dept-toggle.collapsed .bi { transform:rotate(-90deg); }
+    </style>
+</head>
+<body>
+<div class="sb-wrapper">
+    <aside class="sb-sidebar" id="sidebar">
+        <div class="sb-logo">
+            <div class="sb-logo-icon"><img th:src="@{/images/logo-icon.png}" alt="SmartBite" class="sb-logo-img"></div>
+            <div class="sb-logo-text"><span class="sb-brand">SmartBite</span><span class="sb-tagline">Manager Portal</span></div>
+        </div>
+        <nav class="sb-nav">
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MAIN</span>
+                <a th:href="@{/dashboard}" class="sb-nav-link"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+                <a th:href="@{/orders}" class="sb-nav-link"><i class="bi bi-receipt-cutoff"></i><span>Live Orders</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">MANAGEMENT</span>
+                <a th:href="@{/menu/manage}" class="sb-nav-link"><i class="bi bi-journal-text"></i><span>Menu Management</span></a>
+                <a th:href="@{/staff}" class="sb-nav-link active"><i class="bi bi-people-fill"></i><span>Staff &amp; Shifts</span></a>
+                <a th:href="@{/hours}" class="sb-nav-link"><i class="bi bi-clock-fill"></i><span>Operating Hours</span></a>
+            </div>
+            <div class="sb-nav-section">
+                <span class="sb-nav-label">ACCOUNT</span>
+                <a th:href="@{/logout}" class="sb-nav-link sb-nav-logout"><i class="bi bi-box-arrow-left"></i><span>Logout</span></a>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="sb-main">
+        <header class="sb-header">
+            <div class="sb-header-left"><button class="sb-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button></div>
+            <div class="sb-header-right"><div class="sb-avatar">RL</div></div>
+        </header>
+
+        <div class="sb-alerts-container">
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show sb-alert">
+                <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span>
+                <button class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show sb-alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${errorMessage}"></span>
+                <button class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+
+        <main class="sb-content">
+
+            <!-- ── Page Header ───────────────────────────────────── -->
+            <div class="sb-page-header">
+                <div>
+                    <h2 class="sb-page-title">Staff &amp; Shifts</h2>
+                    <p class="sb-page-sub">All departments · daily schedule overview</p>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <form th:action="@{/staff}" method="get" class="d-flex gap-2">
+                        <input type="date" name="date" class="form-control form-control-sm"
+                               th:value="${viewDate}" onchange="this.form.submit()">
+                    </form>
+                    <a th:href="@{/staff/new}" class="btn btn-sb-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i>Assign Shift
+                    </a>
+                </div>
+            </div>
+
+            <!-- ── Supervisor Contacts ───────────────────────────── -->
+            <div th:if="${!#lists.isEmpty(supervisors)}" class="mb-4">
+                <p class="fw-semibold small text-muted mb-2" style="letter-spacing:.4px;">DEPARTMENT SUPERVISORS</p>
+                <div class="row g-3">
+                    <div class="col-md-4" th:each="sup : ${supervisors}">
+                        <div class="supervisor-card">
+                            <div class="supervisor-avatar"
+                                 th:style="${sup.role.getDepartment() == 'Kitchen'} ? 'background:#E85D04;'
+                                         : (${sup.role.getDepartment() == 'Delivery'} ? 'background:#0077B6;'
+                                         : 'background:#2D6A4F;')"
+                                 th:text="${#strings.substring(sup.fullName,0,1)}">P</div>
+                            <div style="flex:1;min-width:0;">
+                                <div class="supervisor-name" th:text="${sup.fullName}">Name</div>
+                                <div class="supervisor-role" th:text="${sup.role.getLabel()}">Role</div>
+                            </div>
+                            <div class="sup-actions">
+                                <a th:href="'tel:' + ${sup.phone}" class="btn btn-sm btn-outline-secondary py-0 px-2"
+                                   title="Call" th:if="${sup.phone != null}">
+                                    <i class="bi bi-telephone"></i>
+                                </a>
+                                <a th:href="'mailto:' + ${sup.email}" class="btn btn-sm btn-outline-secondary py-0 px-2"
+                                   title="Email" th:if="${sup.email != null}">
+                                    <i class="bi bi-envelope"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Overall Stats ─────────────────────────────────── -->
+            <p class="fw-semibold small text-muted mb-2" style="letter-spacing:.4px;">
+                TODAY'S OVERVIEW
+                <span class="text-muted fw-normal ms-1" th:text="'(' + ${viewDate} + ')'"></span>
+            </p>
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="sb-kpi-card bg-primary-subtle">
+                        <div class="sb-kpi-info">
+                            <span class="sb-kpi-label">Scheduled</span>
+                            <span class="sb-kpi-value text-primary" th:text="${scheduled}">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="sb-kpi-card bg-success-subtle">
+                        <div class="sb-kpi-info">
+                            <span class="sb-kpi-label">On Duty</span>
+                            <span class="sb-kpi-value text-success" th:text="${onDuty}">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="sb-kpi-card bg-warning-subtle">
+                        <div class="sb-kpi-info">
+                            <span class="sb-kpi-label">On Break</span>
+                            <span class="sb-kpi-value text-warning" th:text="${onBreak}">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="sb-kpi-card bg-danger-subtle">
+                        <div class="sb-kpi-info">
+                            <span class="sb-kpi-label">Absent</span>
+                            <span class="sb-kpi-value text-danger" th:text="${absent}">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════
+                 DEPARTMENT SECTIONS  (all 4 always visible)
+                 Each section: header → mini stats → shift table
+                 ══════════════════════════════════════════════════════ -->
+
+            <!-- ── KITCHEN ──────────────────────────────────────── -->
+            <div th:with="ds=${shifts.?[staff.role.getDepartment() == 'Kitchen']}">
+                <div class="dept-block">
+                    <div class="dept-header" style="background:#E85D04; color:#fff;">
+                        <span class="dept-badge" style="background:rgba(0,0,0,0.2);">KITCHEN</span>
+                        <span class="dept-title" style="color:#fff;">Kitchen Department</span>
+                        <span class="dept-supervisor" style="color:rgba(255,255,255,0.85);">
+                            <i class="bi bi-person-badge me-1"></i>
+                            <span th:each="sup : ${supervisors}" th:if="${sup.role.getDepartment() == 'Kitchen'}"
+                                  th:text="${sup.role.getLabel() + ': ' + sup.fullName}"></span>
+                        </span>
+                        <button class="btn btn-sm btn-link ms-2 p-0 dept-toggle" style="color:#fff;"
+                                data-bs-toggle="collapse" data-bs-target="#kitchen-body">
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                    </div>
+                    <!-- Mini stats -->
+                    <div class="dept-stats dept-stats-kitchen colored-stats">
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'SCHEDULED'])}">0</div>
+                            <div class="dept-stat-lbl">Scheduled</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ON_DUTY'])}">0</div>
+                            <div class="dept-stat-lbl">On Duty</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ON_BREAK'])}">0</div>
+                            <div class="dept-stat-lbl">On Break</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ABSENT'])}">0</div>
+                            <div class="dept-stat-lbl">Absent</div>
+                        </div>
+                    </div>
+                    <!-- Shift table -->
+                    <div id="kitchen-body" class="collapse show">
+                        <div th:if="${#lists.isEmpty(ds)}" class="dept-empty">
+                            <i class="bi bi-calendar-x me-1"></i> No shifts assigned for Kitchen today.
+                        </div>
+                        <div th:unless="${#lists.isEmpty(ds)}" class="table-responsive">
+                            <table class="table dept-table table-hover mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Staff Name</th>
+                                        <th>Role</th>
+                                        <th>Time</th>
+                                        <th>Station</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="shift : ${ds}">
+                                        <td class="ps-3 fw-semibold" th:text="${shift.staff.fullName}"></td>
+                                        <td><span class="badge bg-secondary small" th:text="${shift.staff.role.getLabel()}"></span></td>
+                                        <td class="small" th:text="${shift.startTime + ' – ' + shift.endTime}"></td>
+                                        <td class="small" th:text="${shift.assignedStation}"></td>
+                                        <td><span class="badge" th:classappend="${shift.status.name() == 'ON_DUTY'} ? 'bg-success' : (${shift.status.name() == 'ABSENT'} ? 'bg-danger' : (${shift.status.name() == 'ON_BREAK'} ? 'bg-warning text-dark' : (${shift.status.name() == 'CANCELLED'} ? 'bg-secondary' : 'bg-primary')))" th:text="${shift.status.name().replace('_',' ')}"></span></td>
+                                        <td class="text-end pe-3">
+                                            <a th:href="@{'/staff/' + ${shift.id} + '/edit'}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger cancel-shift-btn" th:data-id="${shift.id}"><i class="bi bi-x-circle"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── DELIVERY ─────────────────────────────────────── -->
+            <div th:with="ds=${shifts.?[staff.role.getDepartment() == 'Delivery']}">
+                <div class="dept-block">
+                    <div class="dept-header" style="background:#0077B6; color:#fff;">
+                        <span class="dept-badge" style="background:rgba(0,0,0,0.2);">DELIVERY</span>
+                        <span class="dept-title" style="color:#fff;">Delivery Department</span>
+                        <span class="dept-supervisor" style="color:rgba(255,255,255,0.85);">
+                            <i class="bi bi-person-badge me-1"></i>
+                            <span th:each="sup : ${supervisors}" th:if="${sup.role.getDepartment() == 'Delivery'}"
+                                  th:text="${sup.role.getLabel() + ': ' + sup.fullName}"></span>
+                        </span>
+                        <button class="btn btn-sm btn-link ms-2 p-0 dept-toggle" style="color:#fff;"
+                                data-bs-toggle="collapse" data-bs-target="#delivery-body">
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="dept-stats dept-stats-delivery colored-stats">
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'SCHEDULED'])}">0</div>
+                            <div class="dept-stat-lbl">Scheduled</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ON_DUTY'])}">0</div>
+                            <div class="dept-stat-lbl">On Duty</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ON_BREAK'])}">0</div>
+                            <div class="dept-stat-lbl">On Break</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ABSENT'])}">0</div>
+                            <div class="dept-stat-lbl">Absent</div>
+                        </div>
+                    </div>
+                    <div id="delivery-body" class="collapse show">
+                        <div th:if="${#lists.isEmpty(ds)}" class="dept-empty">
+                            <i class="bi bi-calendar-x me-1"></i> No shifts assigned for Delivery today.
+                        </div>
+                        <div th:unless="${#lists.isEmpty(ds)}" class="table-responsive">
+                            <table class="table dept-table table-hover mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Staff Name</th>
+                                        <th>Role</th>
+                                        <th>Time</th>
+                                        <th>Station</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="shift : ${ds}">
+                                        <td class="ps-3 fw-semibold" th:text="${shift.staff.fullName}"></td>
+                                        <td><span class="badge bg-secondary small" th:text="${shift.staff.role.getLabel()}"></span></td>
+                                        <td class="small" th:text="${shift.startTime + ' – ' + shift.endTime}"></td>
+                                        <td class="small" th:text="${shift.assignedStation}"></td>
+                                        <td><span class="badge" th:classappend="${shift.status.name() == 'ON_DUTY'} ? 'bg-success' : (${shift.status.name() == 'ABSENT'} ? 'bg-danger' : (${shift.status.name() == 'ON_BREAK'} ? 'bg-warning text-dark' : (${shift.status.name() == 'CANCELLED'} ? 'bg-secondary' : 'bg-primary')))" th:text="${shift.status.name().replace('_',' ')}"></span></td>
+                                        <td class="text-end pe-3">
+                                            <a th:href="@{'/staff/' + ${shift.id} + '/edit'}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger cancel-shift-btn" th:data-id="${shift.id}"><i class="bi bi-x-circle"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── INVENTORY ────────────────────────────────────── -->
+            <div th:with="ds=${shifts.?[staff.role.getDepartment() == 'Inventory']}">
+                <div class="dept-block">
+                    <div class="dept-header" style="background:#2D6A4F; color:#fff;">
+                        <span class="dept-badge" style="background:rgba(0,0,0,0.2);">INVENTORY</span>
+                        <span class="dept-title" style="color:#fff;">Inventory Department</span>
+                        <span class="dept-supervisor" style="color:rgba(255,255,255,0.85);">
+                            <i class="bi bi-person-badge me-1"></i>
+                            <span th:each="sup : ${supervisors}" th:if="${sup.role.getDepartment() == 'Inventory'}"
+                                  th:text="${sup.role.getLabel() + ': ' + sup.fullName}"></span>
+                        </span>
+                        <button class="btn btn-sm btn-link ms-2 p-0 dept-toggle" style="color:#fff;"
+                                data-bs-toggle="collapse" data-bs-target="#inventory-body">
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="dept-stats dept-stats-inventory colored-stats">
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'SCHEDULED'])}">0</div>
+                            <div class="dept-stat-lbl">Scheduled</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ON_DUTY'])}">0</div>
+                            <div class="dept-stat-lbl">On Duty</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ON_BREAK'])}">0</div>
+                            <div class="dept-stat-lbl">On Break</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ABSENT'])}">0</div>
+                            <div class="dept-stat-lbl">Absent</div>
+                        </div>
+                    </div>
+                    <div id="inventory-body" class="collapse show">
+                        <div th:if="${#lists.isEmpty(ds)}" class="dept-empty">
+                            <i class="bi bi-calendar-x me-1"></i> No shifts assigned for Inventory today.
+                        </div>
+                        <div th:unless="${#lists.isEmpty(ds)}" class="table-responsive">
+                            <table class="table dept-table table-hover mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Staff Name</th>
+                                        <th>Role</th>
+                                        <th>Time</th>
+                                        <th>Station</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="shift : ${ds}">
+                                        <td class="ps-3 fw-semibold" th:text="${shift.staff.fullName}"></td>
+                                        <td><span class="badge bg-secondary small" th:text="${shift.staff.role.getLabel()}"></span></td>
+                                        <td class="small" th:text="${shift.startTime + ' – ' + shift.endTime}"></td>
+                                        <td class="small" th:text="${shift.assignedStation}"></td>
+                                        <td><span class="badge" th:classappend="${shift.status.name() == 'ON_DUTY'} ? 'bg-success' : (${shift.status.name() == 'ABSENT'} ? 'bg-danger' : (${shift.status.name() == 'ON_BREAK'} ? 'bg-warning text-dark' : (${shift.status.name() == 'CANCELLED'} ? 'bg-secondary' : 'bg-primary')))" th:text="${shift.status.name().replace('_',' ')}"></span></td>
+                                        <td class="text-end pe-3">
+                                            <a th:href="@{'/staff/' + ${shift.id} + '/edit'}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger cancel-shift-btn" th:data-id="${shift.id}"><i class="bi bi-x-circle"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── FLOOR (Cashiers + Waiters — under Restaurant Manager) -->
+            <div th:with="ds=${shifts.?[staff.role.getDepartment() == 'Floor']}">
+                <div class="dept-block">
+                    <div class="dept-header" style="background:#495057; color:#fff;">
+                        <span class="dept-badge" style="background:rgba(0,0,0,0.2);">FLOOR</span>
+                        <span class="dept-title" style="color:#fff;">Floor Department</span>
+                        <span class="dept-supervisor" style="color:rgba(255,255,255,0.85);">
+                            <i class="bi bi-person-badge me-1"></i>
+                            Restaurant Manager (You)
+                        </span>
+                        <button class="btn btn-sm btn-link ms-2 p-0 dept-toggle" style="color:#fff;"
+                                data-bs-toggle="collapse" data-bs-target="#floor-body">
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="dept-stats dept-stats-floor colored-stats">
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'SCHEDULED'])}">0</div>
+                            <div class="dept-stat-lbl">Scheduled</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ON_DUTY'])}">0</div>
+                            <div class="dept-stat-lbl">On Duty</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ON_BREAK'])}">0</div>
+                            <div class="dept-stat-lbl">On Break</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-val"
+                                 th:text="${#lists.size(ds.?[status.name() == 'ABSENT'])}">0</div>
+                            <div class="dept-stat-lbl">Absent</div>
+                        </div>
+                    </div>
+                    <div id="floor-body" class="collapse show">
+                        <div th:if="${#lists.isEmpty(ds)}" class="dept-empty">
+                            <i class="bi bi-calendar-x me-1"></i> No shifts assigned for Floor today.
+                        </div>
+                        <div th:unless="${#lists.isEmpty(ds)}" class="table-responsive">
+                            <table class="table dept-table table-hover mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Staff Name</th>
+                                        <th>Role</th>
+                                        <th>Time</th>
+                                        <th>Station</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="shift : ${ds}">
+                                        <td class="ps-3 fw-semibold" th:text="${shift.staff.fullName}"></td>
+                                        <td><span class="badge bg-secondary small" th:text="${shift.staff.role.getLabel()}"></span></td>
+                                        <td class="small" th:text="${shift.startTime + ' – ' + shift.endTime}"></td>
+                                        <td class="small" th:text="${shift.assignedStation}"></td>
+                                        <td><span class="badge" th:classappend="${shift.status.name() == 'ON_DUTY'} ? 'bg-success' : (${shift.status.name() == 'ABSENT'} ? 'bg-danger' : (${shift.status.name() == 'ON_BREAK'} ? 'bg-warning text-dark' : (${shift.status.name() == 'CANCELLED'} ? 'bg-secondary' : 'bg-primary')))" th:text="${shift.status.name().replace('_',' ')}"></span></td>
+                                        <td class="text-end pe-3">
+                                            <a th:href="@{'/staff/' + ${shift.id} + '/edit'}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger cancel-shift-btn" th:data-id="${shift.id}"><i class="bi bi-x-circle"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+
+
+<!-- Cancel Shift Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="cancelShiftForm" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger">Cancel Shift</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">Are you sure you want to cancel this shift?</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-danger">Cancel Shift</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/staff.js}"></script>
+<script>
+    // Sidebar toggle
+    document.getElementById('sidebarToggle')?.addEventListener('click', function () {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+        document.querySelector('.sb-main').classList.toggle('expanded');
+    });
+
+    // Sync collapse button arrow direction
+    document.querySelectorAll('.dept-toggle').forEach(btn => {
+        const target = document.querySelector(btn.dataset.bsTarget);
+        if (target) {
+            target.addEventListener('hide.bs.collapse', () => btn.classList.add('collapsed'));
+            target.addEventListener('show.bs.collapse', () => btn.classList.remove('collapsed'));
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!-- Shared header. Use: <header th:replace="~{fragments/nav :: topbar('menu')}"></header>
+     The argument names the active link: menu | cart | orders | profile -->
+<header th:fragment="topbar(active)" class="site-header">
+  <div class="header-inner">
+
+    <div class="header-brand-group">
+      <a th:href="@{/customer/menu}" class="brand" aria-label="Smart-Bite menu">
+        <img th:src="@{/images/smartbite-logo-nav.jpg}" alt="Smart-Bite">
+      </a>
+    </div>
+
+    <button type="button" class="nav-toggle" data-nav-toggle
+            aria-label="Open or close the navigation menu" aria-expanded="false" aria-controls="main-nav">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav id="main-nav" class="main-nav" aria-label="Main">
+      <ul class="nav-links">
+        <li>
+          <a th:href="@{/customer/menu}" th:classappend="${active == 'menu'} ? 'active'">Menu</a>
+        </li>
+        <li>
+          <a th:href="@{/customer/cart}" th:classappend="${active == 'cart'} ? 'active'">
+            Cart
+            <span class="cart-badge" th:if="${cartCount != null and cartCount gt 0}" th:text="${cartCount}">0</span>
+          </a>
+        </li>
+        <li sec:authorize="isAuthenticated()">
+          <a th:href="@{/customer/orders}" th:classappend="${active == 'orders'} ? 'active'">Orders</a>
+        </li>
+      </ul>
+
+      <!-- Right Corner Actions: Balanced Auth Group OR Profile/Logout -->
+      <div class="nav-right">
+        <!-- Guest Visitors -->
+        <div class="nav-auth-actions" sec:authorize="isAnonymous()">
+          <a th:href="@{/login}" class="nav-btn-login">Log In</a>
+          <a th:href="@{/signup}" class="nav-btn-signup">Sign Up</a>
+        </div>
+
+        <!-- Authenticated Users -->
+        <div class="nav-user-actions" sec:authorize="isAuthenticated()">
+          <span class="nav-welcome">Welcome, <strong sec:authentication="name">Customer</strong></span>
+          <a th:href="@{/customer/profile}" class="profile-link"
+             th:classappend="${active == 'profile'} ? 'active'" aria-label="My Profile">
+            <span class="profile-avatar-sm" aria-hidden="true"
+                  th:text="${#strings.substring(#authentication.name, 0, 1)}">J</span>
+            <span class="profile-link-text">My Profile</span>
+          </a>
+          <form th:action="@{/logout}" method="post" class="logout-form">
+            <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+          </form>
+        </div>
+      </div>
+    </nav>
+
+  </div>
+</header>
+</body>
+</html>
