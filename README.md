@@ -1,150 +1,86 @@
-
 # 🍽️ SmartBite – Unified Restaurant Management System
-
-SmartBite is a group-developed restaurant management platform built to integrate multiple restaurant operations into one centralized application.
-
-The system was developed using Java, Spring Boot, Spring Security, Spring Data JPA, Thymeleaf, and Microsoft SQL Server.
 
 ## 📌 Project Overview
 
-SmartBite brings together six major restaurant management functions:
+SmartBite is a web-based restaurant management platform developed as a university group project during Year 2 Semester 1 (Y2S1).
 
-1. **Customer Ordering & Menu Management** – Online food ordering, menu browsing, shopping cart, and payment management.
-2. **Restaurant Operations** – Order tracking, staff management, scheduling, and sales reports.
-3. **Kitchen Display System** – Kitchen order queue and food preparation status management.
-4. **Inventory Management** – Stock monitoring, ingredient tracking, and low-stock alerts.
-5. **Delivery & Dispatch Management** – Rider management, delivery assignments, and delivery status notifications.
-6. **System Administration** – User management, role-based access control, and system settings.
+The system brings together different restaurant operations into one centralized application. It supports customer food ordering, restaurant operations, kitchen management, inventory control, delivery management, and system administration.
 
-## 🚚 Delivery & Dispatch Management
-
-My main contribution to this group project focused on the Delivery & Dispatch Management module.
-
-Key functionalities include:
-
-- Managing delivery assignments.
-- Assigning available riders to deliveries.
-- Managing delivery information.
-- Tracking delivery progress.
-- Updating delivery statuses.
-- Supporting communication between delivery coordinators and riders.
-
-Delivery workflow includes:
-
-`Pending → Picked Up → On the Way → Delivered`
+The project aims to simplify restaurant operations by providing an integrated platform for managing different activities.
 
 ## 🛠️ Technologies Used
 
-| Category | Technologies |
-|---|---|
-| Programming Language | Java |
-| Backend Framework | Spring Boot |
-| Security | Spring Security |
-| Data Access | Spring Data JPA |
-| Frontend | Thymeleaf, HTML, CSS, JavaScript |
-| Database | Microsoft SQL Server |
-| Build Tool | Maven |
-| Version Control | Git & GitHub |
+- 💻 Java
+- ⚙️ Spring Boot
+- 🔐 Spring Security
+- 🗄️ Spring Data JPA
+- 🌐 Thymeleaf
+- 🎨 HTML
+- 🎨 CSS
+- ⚡ JavaScript
+- 🗃️ Microsoft SQL Server
+- 🔧 Maven
 
-## 🏗️ Project Structure
+## ✨ Project Features
 
-```text
-smartbite/
-│
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   └── resources/
-│   └── test/
-│
-├── database/
-├── docs/
-├── .gitignore
-├── mvnw
-├── mvnw.cmd
-├── pom.xml
-└── README.md
-```
+- 🛒 **Customer Ordering & Menu Management:** Allows customers to browse food menus, place orders, and manage shopping cart items.
+- 🏢 **Restaurant Operations:** Supports order tracking, staff management, scheduling, and sales reports.
+- 🍳 **Kitchen Display System:** Displays kitchen orders and manages food preparation statuses.
+- 📦 **Inventory Management:** Supports stock monitoring, ingredient tracking, and low-stock alerts.
+- 🚚 **Delivery & Dispatch Management:** Manages delivery assignments, rider allocation, and delivery status updates.
+- ⚙️ **System Administration:** Supports user management, role-based access control, and system settings.
 
-## ⚙️ Prerequisites
+## 👩‍💻 My Contribution
 
-- Java JDK (version specified in pom.xml)
-- Apache Maven
-- Microsoft SQL Server
-- IntelliJ IDEA (recommended)
+My main contribution to this group project focused on the **Delivery & Dispatch Management** module.
 
-## 🚀 Getting Started
+Key functionalities include:
 
-### 1. Clone the Repository
+- 📋 Managing delivery assignments.
+- 🛵 Assigning available riders to deliveries.
+- 📦 Managing delivery information.
+- 📍 Tracking delivery progress.
+- 🔄 Updating delivery statuses.
+- 💬 Supporting communication between delivery coordinators and riders.
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
+**Delivery Workflow:**
 
-### 2. Open the Project
+`Pending → Picked Up → On the Way → Delivered`
 
-Open the project in IntelliJ IDEA and allow Maven to load the dependencies.
+## 📚 My Learning Experience
 
-### 3. Configure the Database
+Through this project, I gained practical experience in Java-based web application development, backend development, database technologies, and collaborative software development.
 
-Create the database in Microsoft SQL Server according to the project's database configuration.
+I also gained experience working with different modules within a centralized restaurant management system.
 
-```sql
-CREATE DATABASE smartbite_unified;
-```
+## 🎓 Academic Information
 
-Configure the following environment variables:
+- **Semester:** Year 2 Semester 1 (Y2S1)
+- **Project Type:** University Group Project
 
-```text
-DB_HOST=localhost
-DB_PORT=1433
-DB_NAME=smartbite_unified
-DB_USERNAME=your_database_username
-DB_PASSWORD=your_database_password
-```
+## 🖼️ Website Screenshots
 
-Never publish actual database credentials.
+### 🛒 1. Customer Ordering
+[View Customer Ordering Screenshots](screenshots/01-Customer-Ordering/)
 
-### 4. Build the Project
+### 🏢 2. Restaurant Operations
+[View Restaurant Operations Screenshots](screenshots/02-Restaurant-Operations/)
 
-```bash
-mvn clean install
-```
+### 👥 3. Staff & Shift Management
+[View Staff & Shift Management Screenshots](screenshots/03-Staff-Shift-Management/)
 
-### 5. Run the Application
+### 🍳 4. Kitchen Display System
+[View Kitchen Display Screenshots](screenshots/04-Kitchen-Display/)
 
-```bash
-mvn spring-boot:run
-```
+### 📦 5. Inventory Control
+[View Inventory Control Screenshots](screenshots/05-Inventory-Control/)
 
-Access the application at:
+### 🚚 6. Dispatch & Delivery
+[View Dispatch & Delivery Screenshots](screenshots/06-Dispatch-Delivery/)
 
-http://localhost:8080
-
-## 📚 Documentation
-
-Additional project documentation is available in the `docs/` directory.
-
-Documentation includes:
-
-- System architecture
-- Database design
-- Security audit
-- API documentation
-- Integration details
-- Module responsibilities
-- Deployment documentation
-
-## 🎓 Academic Project
-
-**Project:** SmartBite – Unified Restaurant Management System
-
-**Institution:** Sri Lanka Institute of Information Technology (SLIIT)
-
-**Academic Level:** Year 2 – Semester 1
-
-**Project Type:** Group Project
+### ⚙️ 7. Administration
+[View Administration Screenshots](screenshots/07-Administration/)
 
 ---
 
-Developed as part of the university academic coursework.
+✨ Developed as part of university academic coursework.
