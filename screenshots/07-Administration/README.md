@@ -1,0 +1,3 @@
+# Administration
+
+SmartBite administration screenshots.
